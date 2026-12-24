@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Atlas — Mis Viajes</title>
+  <meta name="description" content="Organizador personal de viajes con itinerarios, calendario y funcionamiento sin conexión.">
+
+  <!-- PWA y Compatibilidad iOS -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atlas">
+  <meta name="theme-color" content="#F5F5F7" id="theme-color-meta">
+
+  <!-- Aplicación inmediata del tema guardado para evitar parpadeos -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
+        var pref = saved.theme || 'auto';
+        var isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', isDark ? '#0A0A0C' : '#F5F5F7');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Navegación Lateral (Escritorio y Tablet) -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <img src="./assets/icon.svg" alt="Atlas" class="brand-icon">
+        <div>
+          <div class="brand-title">Atlas</div>
+          <div class="brand-subtitle">Diario de viajes</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="trips" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Viajes</span>
+          <span class="nav-badge tabular" id="sidebar-trips-count">0</span>
+        </button>
+
+        <button class="nav-item" data-view="calendar" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Calendario</span>
+        </button>
+
+        <button class="nav-item" data-view="summary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Resumen</span>
+        </button>
+
+        <button class="nav-item" data-view="settings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" id="btn-new-trip-sidebar" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuevo viaje
+        </button>
+        <div class="sidebar-meta">
+          <span><span class="status-dot" id="network-dot"></span><span id="network-label">En línea</span></span>
+          <span>v1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-area">
+      <!-- Cabecera Móvil (iPhone) -->
+      <header class="mobile-header">
+        <div class="mobile-header-inner">
+          <div class="mobile-brand">
+            <img src="./assets/icon.svg" alt="Atlas">
+            <span class="mobile-brand-name" id="mobile-header-title">Atlas</span>
+          </div>
+          <button class="icon-btn primary" id="btn-new-trip-mobile" type="button" aria-label="Añadir nuevo viaje">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- ================= VISTA 1: SELECTOR DE VIAJES ================= -->
+        <section id="view-trips" class="view-section active" aria-labelledby="welcome-heading">
+          <div class="page-header">
+            <div>
+              <div class="greeting-eyebrow" id="greeting-eyebrow">Bienvenido</div>
+              <h1 class="page-title" id="welcome-heading">Tus viajes</h1>
+              <p class="page-subtitle" id="welcome-summary">Cargando tu agenda de viajes...</p>
+            </div>
+            <button class="btn btn-primary desktop-only" id="btn-new-trip-header" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Añadir viaje
+            </button>
+          </div>
+
+          <div class="controls-bar">
+            <div class="segmented-control" role="tablist" aria-label="Filtrar viajes por estado">
+              <button class="segment-btn active" data-filter="all" type="button">Todos</button>
+              <button class="segment-btn" data-filter="current" type="button">En curso</button>
+              <button class="segment-btn" data-filter="upcoming" type="button">Próximos</button>
+              <button class="segment-btn" data-filter="past" type="button">Pasados</button>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="trip-search" class="search-input" placeholder="Buscar destino, país o etiqueta..." aria-label="Buscar viajes">
+            </div>
+          </div>
+
+          <div id="trips-container"></div>
+        </section>
+
+        <!-- ================= VISTA 2: CALENDARIO ================= -->
+        <section id="view-calendar" class="view-section" aria-labelledby="calendar-heading">
+          <div class="page-header">
+            <div>
+              <div class="greeting-eyebrow">Planificación</div>
+              <h1 class="page-title" id="calendar-heading">Calendario</h1>
+              <p class="page-subtitle">Visualiza tus fechas reservadas y accede a cada viaje al instante.</p>
+            </div>
+          </div>
+
+          <div class="calendar-layout">
+            <div class="card-panel">
+              <div class="calendar-toolbar">
+                <h2 class="calendar-month-title" id="cal-month-label">Mes</h2>
+                <div class="calendar-nav">
+                  <button class="btn btn-secondary" id="cal-today" type="button">Hoy</button>
+                  <button class="icon-btn" id="cal-prev" type="button" aria-label="Mes anterior">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button class="icon-btn" id="cal-next" type="button" aria-label="Mes siguiente">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-weekdays">
+                <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+              </div>
+              <div class="calendar-grid tabular" id="cal-grid"></div>
+            </div>
+
+            <div class="card-panel">
+              <h3 class="calendar-detail-title" id="cal-selected-date">Selecciona un día</h3>
+              <p class="calendar-detail-sub" id="cal-selected-sub">Toca una fecha marcada para consultar el viaje.</p>
+              <div class="cal-event-list" id="cal-event-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VISTA 3: RESUMEN Y EQUIPAJE ================= -->
+        <section id="view-summary" class="view-section" aria-labelledby="summary-heading">
+          <div class="page-header">
+            <div>
+              <div class="greeting-eyebrow">Pasaporte personal</div>
+              <h1 class="page-title" id="summary-heading">Resumen</h1>
+              <p class="page-subtitle">Estadísticas globales y lista base para preparar cualquier maleta.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid tabular" id="stats-grid"></div>
+
+          <div class="summary-grid">
+            <div id="spotlight-container"></div>
+
+            <div class="card-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0;font-size:17px;font-weight:700;">Imprescindibles de viaje</h2>
+                  <p style="margin:2px 0 0;font-size:12.5px;color:var(--text-secondary);">Lista universal guardada en tu dispositivo</p>
+                </div>
+                <button class="btn btn-ghost" id="btn-reset-packing" type="button" style="font-size:12.5px;">Desmarcar</button>
+              </div>
+              <ul class="checklist" id="global-packing-list"></ul>
+              <form class="inline-add-form" id="global-packing-form">
+                <input type="text" id="global-packing-input" placeholder="Añadir elemento (ej. Adaptador universal)..." required>
+                <button class="btn btn-primary" type="submit">Añadir</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VISTA 4: AJUSTES ================= -->
+        <section id="view-settings" class="view-section" aria-labelledby="settings-heading">
+          <div class="page-header">
+            <div>
+              <div class="greeting-eyebrow">Preferencias</div>
+              <h1 class="page-title" id="settings-heading">Ajustes</h1>
+              <p class="page-subtitle">Personaliza la apariencia, tu perfil y la copia de seguridad local.</p>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Perfil y apariencia</h2>
+            <div class="settings-list">
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Tu nombre</div>
+                  <div class="settings-row-desc">Se muestra en el saludo de la pantalla principal</div>
+                </div>
+                <input type="text" id="setting-username" class="settings-input" placeholder="Viajero">
+              </div>
+
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Tema visual</div>
+                  <div class="settings-row-desc">Adapta Atlas al aspecto de tu iPhone u ordenador</div>
+                </div>
+                <select id="setting-theme" class="settings-select">
+                  <option value="auto">Automático (sistema)</option>
+                  <option value="light">Claro</option>
+                  <option value="dark">Oscuro</option>
+                </select>
+              </div>
+
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Moneda predeterminada</div>
+                  <div class="settings-row-desc">Símbolo usado en presupuestos de nuevos viajes</div>
+                </div>
+                <select id="setting-currency" class="settings-select">
+                  <option value="€">Euro (€)</option>
+                  <option value="$">Dólar ($)</option>
+                  <option value="£">Libra (£)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Datos y copias de seguridad</h2>
+            <div class="settings-list">
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Exportar copia de seguridad</div>
+                  <div class="settings-row-desc">Descarga tus viajes y listas en un archivo JSON</div>
+                </div>
+                <button class="btn btn-secondary" id="btn-export-data" type="button">Exportar JSON</button>
+              </div>
+
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Importar copia de seguridad</div>
+                  <div class="settings-row-desc">Restaura un archivo JSON previamente guardado</div>
+                </div>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  Importar JSON
+                  <input type="file" id="input-import-data" accept="application/json" hidden>
+                </label>
+              </div>
+
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Restablecer viajes de ejemplo</div>
+                  <div class="settings-row-desc">Recupera Roma, París y Budapest manteniendo el diseño base</div>
+                </div>
+                <button class="btn btn-danger" id="btn-reset-defaults" type="button">Restablecer</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h2 class="settings-group-title">Estado de la aplicación (PWA)</h2>
+            <div class="settings-list">
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Modo de ejecución</div>
+                  <div class="settings-row-desc" id="pwa-mode-desc">Comprobando entorno...</div>
+                </div>
+                <span class="meta-chip" id="pwa-mode-badge">Web</span>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title">Cómo añadir páginas HTML propias</div>
+                  <div class="settings-row-desc">Crea un viaje desde el botón «+» y usa «Descargar archivo HTML» para guardarlo en la carpeta <code>viajes/</code>.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Barra de Navegación Inferior (iPhone) -->
+  <nav class="mobile-tabbar" aria-label="Navegación inferior">
+    <div class="mobile-tabbar-grid">
+      <button class="tab-btn active" data-view="trips" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Viajes</span>
+      </button>
+
+      <button class="tab-btn" data-view="calendar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Calendario</span>
+      </button>
+
+      <button class="tab-btn" data-view="summary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Resumen</span>
+      </button>
+
+      <button class="tab-btn" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Nuevo Viaje -->
+  <div class="modal-backdrop" id="modal-new-trip" role="dialog" aria-modal="true" aria-labelledby="modal-new-trip-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-new-trip-title">Nuevo viaje</h2>
+        <button class="icon-btn" id="btn-close-modal" type="button" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="form-new-trip">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="trip-destination">Destino</label>
+              <input type="text" id="trip-destination" placeholder="Ej. Tokio" required>
+            </div>
+            <div class="form-field">
+              <label for="trip-country">País</label>
+              <input type="text" id="trip-country" placeholder="Ej. Japón" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="trip-start">Fecha de inicio</label>
+              <input type="date" id="trip-start" required>
+            </div>
+            <div class="form-field">
+              <label for="trip-end">Fecha de regreso</label>
+              <input type="date" id="trip-end" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="trip-tag">Etiqueta principal</label>
+              <input type="text" id="trip-tag" placeholder="Ej. Escapada, Cultura">
+            </div>
+            <div class="form-field">
+              <label for="trip-budget">Presupuesto estimado</label>
+              <input type="text" id="trip-budget" placeholder="Ej. 1.200 €">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="trip-photo">Fotografía de portada (opcional)</label>
+            <input type="file" id="trip-photo" accept="image/*">
+            <span class="form-hint">Se optimiza automáticamente para guardarla en el dispositivo.</span>
+          </div>
+
+          <div class="form-field">
+            <label>Estilo visual de portada</label>
+            <div class="theme-swatches" id="cover-swatches">
+              <button type="button" class="swatch-btn cover-ocean active" data-cover="cover-ocean" aria-label="Océano"></button>
+              <button type="button" class="swatch-btn cover-paris" data-cover="cover-paris" aria-label="Índigo"></button>
+              <button type="button" class="swatch-btn cover-roma" data-cover="cover-roma" aria-label="Atardecer"></button>
+              <button type="button" class="swatch-btn cover-budapest" data-cover="cover-budapest" aria-label="Esmeralda"></button>
+              <button type="button" class="swatch-btn cover-sakura" data-cover="cover-sakura" aria-label="Sakura"></button>
+              <button type="button" class="swatch-btn cover-alpine" data-cover="cover-alpine" aria-label="Alpino"></button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="trip-file">Archivo HTML independiente</label>
+            <input type="text" id="trip-file" placeholder="viajes/tokio.html" required>
+            <span class="form-hint">Ruta relativa donde guardarás la página individual de este viaje.</span>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="trip-has-file">
+            <span>Ya he colocado este archivo HTML en la carpeta <code>viajes/</code> (si no, podrás descargarlo generado automáticamente al pulsar la tarjeta).</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar viaje</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle rápido y exportación HTML para viajes recién creados -->
+  <div class="modal-backdrop" id="modal-custom-trip" role="dialog" aria-modal="true" aria-labelledby="custom-trip-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="custom-trip-title">Viaje</h2>
+        <button class="icon-btn" id="btn-close-custom" type="button" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="custom-trip-body"></div>
+      <div class="modal-footer" id="custom-trip-footer"></div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
