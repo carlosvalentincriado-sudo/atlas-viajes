@@ -185,6 +185,182 @@
       });
     }
 
+    // 5.5 Control de gastos por viaje (con conversión automática de divisas)
+    const expenseForm = document.getElementById('expense-form');
+    const expenseListEl = document.getElementById('expense-list');
+    const expenseTotalEl = document.getElementById('expense-total');
+    const expenseRemainingEl = document.getElementById('expense-remaining');
+    const expenseBudgetInput = document.getElementById('expense-budget-input');
+    const expenseBaseSymbolEl = document.getElementById('expense-base-symbol');
+    const expensePctEl = document.getElementById('expense-progress-pct');
+    const expenseBarEl = document.getElementById('expense-progress-bar');
+    const expenseCatsEl = document.getElementById('expense-categories');
+
+    if (expenseForm && expenseListEl) {
+      // Tipos de cambio aproximados respecto a 1 EUR (funcionan sin conexión)
+      const RATES_TO_EUR = { EUR: 1, HUF: 0.0025, USD: 0.92, GBP: 1.18 };
+      const SYMBOLS = { EUR: '€', HUF: 'Ft', USD: '$', GBP: '£' };
+      const SYMBOL_TO_CODE = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
+
+      let baseCode = 'EUR';
+      try {
+        const appSettings = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
+        baseCode = SYMBOL_TO_CODE[appSettings.currency] || 'EUR';
+      } catch {}
+
+      const baseSymbol = SYMBOLS[baseCode] || '€';
+      if (expenseBaseSymbolEl) expenseBaseSymbolEl.textContent = baseSymbol;
+
+      if (!Array.isArray(tripState.expenses)) tripState.expenses = [];
+      if (typeof tripState.budget !== 'number') tripState.budget = 0;
+      if (expenseBudgetInput && tripState.budget > 0) {
+        expenseBudgetInput.value = tripState.budget;
+      }
+
+      const toBaseCurrency = (amount, fromCode) => {
+        const eurValue = amount * (RATES_TO_EUR[fromCode] || 1);
+        return eurValue / (RATES_TO_EUR[baseCode] || 1);
+      };
+
+      const formatMoney = (amount, code) => {
+        const isZeroDecimals = code === 'HUF';
+        const formatted = amount.toLocaleString('es-ES', {
+          minimumFractionDigits: isZeroDecimals ? 0 : 2,
+          maximumFractionDigits: isZeroDecimals ? 0 : 2
+        });
+        return `${formatted} ${SYMBOLS[code] || code}`;
+      };
+
+      const renderExpenses = () => {
+        const items = tripState.expenses;
+        let totalBase = 0;
+        const byCategory = {};
+
+        items.forEach((exp) => {
+          const converted = toBaseCurrency(exp.amount, exp.currency);
+          totalBase += converted;
+          byCategory[exp.category] = (byCategory[exp.category] || 0) + converted;
+        });
+
+        if (expenseTotalEl) expenseTotalEl.textContent = formatMoney(totalBase, baseCode);
+
+        const budget = Number(tripState.budget) || 0;
+        if (budget > 0) {
+          const remaining = budget - totalBase;
+          const pct = Math.round((totalBase / budget) * 100);
+
+          if (expenseRemainingEl) {
+            expenseRemainingEl.textContent = formatMoney(remaining, baseCode);
+            expenseRemainingEl.classList.toggle('danger', remaining < 0);
+            expenseRemainingEl.classList.toggle('ok', remaining >= 0);
+          }
+          if (expensePctEl) expensePctEl.textContent = `${pct}%`;
+          if (expenseBarEl) {
+            expenseBarEl.style.width = `${Math.min(100, pct)}%`;
+            expenseBarEl.classList.toggle('over-budget', remaining < 0);
+          }
+        } else {
+          if (expenseRemainingEl) {
+            expenseRemainingEl.textContent = '—';
+            expenseRemainingEl.classList.remove('danger', 'ok');
+          }
+          if (expensePctEl) expensePctEl.textContent = 'Sin límite';
+          if (expenseBarEl) {
+            expenseBarEl.style.width = '0%';
+            expenseBarEl.classList.remove('over-budget');
+          }
+        }
+
+        if (expenseCatsEl) {
+          const catEntries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+          expenseCatsEl.innerHTML = catEntries.length
+            ? catEntries
+                .map(
+                  ([cat, sum]) =>
+                    `<span class="expense-cat-chip">${escapeHTML(cat)}<strong>${formatMoney(sum, baseCode)}</strong></span>`
+                )
+                .join('')
+            : '<span style="font-size:12.5px;color:var(--text-tertiary);">Añade gastos para ver el desglose por categoría.</span>';
+        }
+
+        if (!items.length) {
+          expenseListEl.innerHTML = '<li class="expense-empty">Todavía no has registrado ningún gasto en este viaje.</li>';
+          return;
+        }
+
+        expenseListEl.innerHTML = items
+          .map((exp) => {
+            const converted = toBaseCurrency(exp.amount, exp.currency);
+            const showConverted = exp.currency !== baseCode;
+            return `
+              <li class="expense-row">
+                <div class="expense-row-main">
+                  <div class="expense-row-title">${escapeHTML(exp.title)}</div>
+                  <div class="expense-row-meta">${escapeHTML(exp.category)} · ${escapeHTML(exp.date)}</div>
+                </div>
+                <div class="expense-row-right">
+                  <div class="expense-row-amount">
+                    ${formatMoney(exp.amount, exp.currency)}
+                    ${showConverted ? `<span class="expense-sub-amount">≈ ${formatMoney(converted, baseCode)}</span>` : ''}
+                  </div>
+                  <button type="button" class="checklist-del" data-exp-del="${escapeHTML(exp.id)}" aria-label="Eliminar gasto">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </li>
+            `;
+          })
+          .join('');
+
+        expenseListEl.querySelectorAll('[data-exp-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            tripState.expenses = tripState.expenses.filter((e) => e.id !== btn.dataset.expDel);
+            saveTripState(tripState);
+            renderExpenses();
+            showToast('Gasto eliminado');
+          });
+        });
+      };
+
+      expenseBudgetInput?.addEventListener('input', () => {
+        const val = parseFloat(expenseBudgetInput.value);
+        tripState.budget = Number.isFinite(val) && val >= 0 ? val : 0;
+        saveTripState(tripState);
+        renderExpenses();
+      });
+
+      expenseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('expense-title');
+        const amountInput = document.getElementById('expense-amount');
+        const currencySelect = document.getElementById('expense-currency');
+        const categorySelect = document.getElementById('expense-category');
+
+        const title = titleInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        if (!title || !Number.isFinite(amount) || amount <= 0) return;
+
+        const todayLabel = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+        tripState.expenses.unshift({
+          id: `exp-${Date.now()}`,
+          title,
+          amount,
+          currency: currencySelect.value,
+          category: categorySelect.value,
+          date: todayLabel
+        });
+
+        saveTripState(tripState);
+        titleInput.value = '';
+        amountInput.value = '';
+        renderExpenses();
+        showToast('Gasto añadido');
+      });
+
+      renderExpenses();
+    }
+
     // 6. Botón compartir (nativo en iPhone)
     document.getElementById('btn-share-trip')?.addEventListener('click', async () => {
       const shareData = {

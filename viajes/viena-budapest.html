@@ -64,6 +64,7 @@
       <div class="segmented-control" role="tablist">
         <button class="segment-btn active" data-trip-tab="itinerary" type="button">Itinerario</button>
         <button class="segment-btn" data-trip-tab="logistics" type="button">Logística</button>
+        <button class="segment-btn" data-trip-tab="expenses" type="button">Gastos</button>
         <button class="segment-btn" data-trip-tab="packing" type="button">Equipaje</button>
         <button class="segment-btn" data-trip-tab="notes" type="button">Notas</button>
       </div>
@@ -210,6 +211,61 @@
           <p>Edita este bloque con las direcciones y horas de check-in.</p>
           <button type="button" class="code-pill" data-copy="HOTEL-PENDIENTE">Reserva: HOTEL-PENDIENTE</button>
         </div>
+      </div>
+    </section>
+
+    <section class="trip-tab-panel" data-panel="expenses">
+      <div class="expense-summary-grid tabular">
+        <div class="expense-kpi">
+          <div class="expense-kpi-label">Total gastado</div>
+          <div class="expense-kpi-value" id="expense-total">0,00 €</div>
+        </div>
+        <div class="expense-kpi">
+          <div class="expense-kpi-label">Presupuesto (<span id="expense-base-symbol">€</span>)</div>
+          <div class="expense-budget-inline">
+            <input type="number" id="expense-budget-input" min="0" step="10" placeholder="Ej. 1000" aria-label="Presupuesto del viaje">
+          </div>
+        </div>
+        <div class="expense-kpi">
+          <div class="expense-kpi-label">Restante</div>
+          <div class="expense-kpi-value" id="expense-remaining">—</div>
+        </div>
+      </div>
+
+      <div class="card-panel" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;font-size:16px;">Estado del presupuesto</h2>
+          <span class="meta-chip tabular" id="expense-progress-pct">Sin límite</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="expense-progress-bar" style="width:0%;"></div>
+        </div>
+        <div class="expense-cat-chips tabular" id="expense-categories"></div>
+      </div>
+
+      <div class="card-panel">
+        <h2 style="margin:0 0 12px;font-size:16px;">Registrar gasto</h2>
+        <form class="expense-form-grid" id="expense-form">
+          <input type="text" id="expense-title" placeholder="Concepto (ej. Tren Viena–Budapest)" required>
+          <input type="number" id="expense-amount" step="0.01" min="0.01" placeholder="Importe" required>
+          <select id="expense-currency" aria-label="Divisa">
+            <option value="EUR">EUR (€)</option>
+            <option value="HUF">HUF (Ft)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+          <select id="expense-category" aria-label="Categoría">
+            <option value="Comida">Comida</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Alojamiento">Alojamiento</option>
+            <option value="Actividades">Actividades</option>
+            <option value="Compras">Compras</option>
+            <option value="Otros">Otros</option>
+          </select>
+          <button class="btn btn-primary" type="submit">Añadir</button>
+        </form>
+
+        <ul class="expense-list tabular" id="expense-list"></ul>
       </div>
     </section>
 
