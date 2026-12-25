@@ -288,6 +288,13 @@
               </div>
               <div class="settings-row">
                 <div>
+                  <div class="settings-row-title">Actualizaciones y caché</div>
+                  <div class="settings-row-desc">Descarga la última versión publicada en GitHub sin borrar tus datos.</div>
+                </div>
+                <button class="btn btn-secondary" id="btn-force-update" type="button">Actualizar app</button>
+              </div>
+              <div class="settings-row">
+                <div>
                   <div class="settings-row-title">Cómo añadir páginas HTML propias</div>
                   <div class="settings-row-desc">Crea un viaje desde el botón «+» y usa «Descargar archivo HTML» para guardarlo en la carpeta <code>viajes/</code>.</div>
                 </div>
@@ -418,6 +425,20 @@
       </div>
       <div class="modal-body" id="custom-trip-body"></div>
       <div class="modal-footer" id="custom-trip-footer"></div>
+    </div>
+  </div>
+
+  <!-- Aviso de nueva versión disponible -->
+  <div class="update-banner" id="update-banner" role="alert" aria-live="polite">
+    <div class="update-banner-text">
+      <strong>Nueva versión lista</strong>
+      <span>Hay cambios disponibles en Atlas</span>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" class="btn btn-primary update-banner-btn" id="btn-apply-update">Actualizar</button>
+      <button type="button" class="icon-btn update-banner-close" id="btn-dismiss-update" aria-label="Cerrar aviso">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
   </div>
 

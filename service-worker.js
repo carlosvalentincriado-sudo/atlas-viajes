@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlas-viajes-v4';
+const CACHE_NAME = 'atlas-viajes-v5';
 
 const PRECACHE_ASSETS = [
   './',
@@ -17,10 +17,15 @@ const PRECACHE_ASSETS = [
 // Instalación: precarga de archivos esenciales
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
   );
+});
+
+// Activación inmediata cuando el usuario pulsa "Actualizar"
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // Activación: limpieza de cachés antiguas

@@ -238,17 +238,103 @@
     }
   }
 
-  function registerServiceWorker() {
-    if (
-      'serviceWorker' in navigator &&
-      (window.location.protocol === 'https:' || window.location.protocol === 'http:')
-    ) {
-      navigator.serviceWorker.register('./service-worker.js').catch(() => {
-        // Silencioso si el entorno local restringe SW
-      });
-    }
+  let swRegistration = null;
+  let waitingWorker = null;
+  let isRefreshingForUpdate = false;
+
+  function showUpdateBanner() {
+    document.getElementById('update-banner')?.classList.add('show');
   }
 
+  function hideUpdateBanner() {
+    document.getElementById('update-banner')?.classList.remove('show');
+  }
+
+  function registerServiceWorker() {
+    if (
+      !('serviceWorker' in navigator) ||
+      (window.location.protocol !== 'https:' && window.location.protocol !== 'http:')
+    ) {
+      return;
+    }
+
+    navigator.serviceWorker
+      .register('./service-worker.js')
+      .then((reg) => {
+        swRegistration = reg;
+
+        // Si ya había una versión esperando al abrir la app
+        if (reg.waiting) {
+          waitingWorker = reg.waiting;
+          showUpdateBanner();
+        }
+
+        // Detectar cuando GitHub sirve una nueva versión
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              waitingWorker = newWorker;
+              showUpdateBanner();
+            }
+          });
+        });
+
+        // En iPhone, comprobar actualizaciones cada vez que vuelves a abrir la app
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            reg.update().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+
+    // Recargar automáticamente una sola vez cuando el nuevo SW toma el control
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (isRefreshingForUpdate) return;
+      isRefreshingForUpdate = true;
+      window.location.reload();
+    });
+  }
+
+  async function forceRefreshAppCache(buttonEl) {
+    if (!navigator.onLine) {
+      showToast('Necesitas conexión a internet para actualizar');
+      return;
+    }
+
+    if (buttonEl) {
+      buttonEl.disabled = true;
+      buttonEl.textContent = 'Actualizando...';
+    }
+
+    try {
+      // 1. Borra únicamente la caché de archivos (localStorage queda intacto)
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+
+      // 2. Desregistra el Service Worker antiguo para forzar descarga limpia desde GitHub
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+
+      showToast('Caché actualizada. Recargando...');
+      setTimeout(() => {
+        window.location.reload();
+      }, 450);
+    } catch {
+      if (buttonEl) {
+        buttonEl.disabled = false;
+        buttonEl.textContent = 'Actualizar app';
+      }
+      showToast('No se pudo actualizar. Inténtalo de nuevo');
+    }
+  }
   /* ------------------------------------------------------------------------
      NAVEGACIÓN ENTRE VISTAS
      ------------------------------------------------------------------------ */
@@ -1296,6 +1382,21 @@
       saveTrips();
       renderTrips();
       showToast('Viajes de ejemplo restaurados');
+    });
+
+    // Botones de actualización de caché y PWA
+    document.getElementById('btn-apply-update')?.addEventListener('click', () => {
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    });
+
+    document.getElementById('btn-dismiss-update')?.addEventListener('click', hideUpdateBanner);
+
+    document.getElementById('btn-force-update')?.addEventListener('click', (e) => {
+      forceRefreshAppCache(e.currentTarget);
     });
 
     // Cambios de red y tema del sistema
