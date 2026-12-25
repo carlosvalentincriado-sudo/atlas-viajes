@@ -185,16 +185,23 @@
       });
     }
 
-    // 5.5 Control de gastos por viaje (con conversión automática de divisas)
+    // 5.5 Control de gastos, deudas y balance neto por viaje
     const expenseForm = document.getElementById('expense-form');
     const expenseListEl = document.getElementById('expense-list');
     const expenseTotalEl = document.getElementById('expense-total');
+    const expenseBreakdownEl = document.getElementById('expense-breakdown');
     const expenseRemainingEl = document.getElementById('expense-remaining');
     const expenseBudgetInput = document.getElementById('expense-budget-input');
     const expenseBaseSymbolEl = document.getElementById('expense-base-symbol');
     const expensePctEl = document.getElementById('expense-progress-pct');
     const expenseBarEl = document.getElementById('expense-progress-bar');
     const expenseCatsEl = document.getElementById('expense-categories');
+
+    const debtForm = document.getElementById('debt-form');
+    const debtListEl = document.getElementById('debt-list');
+    const debtBalancesEl = document.getElementById('debt-net-balances');
+    const debtSummaryChipsEl = document.getElementById('debt-summary-chips');
+    const debtPeopleListEl = document.getElementById('debt-people-list');
 
     if (expenseForm && expenseListEl) {
       // Tipos de cambio aproximados respecto a 1 EUR (funcionan sin conexión)
@@ -212,6 +219,7 @@
       if (expenseBaseSymbolEl) expenseBaseSymbolEl.textContent = baseSymbol;
 
       if (!Array.isArray(tripState.expenses)) tripState.expenses = [];
+      if (!Array.isArray(tripState.debts)) tripState.debts = [];
       if (typeof tripState.budget !== 'number') tripState.budget = 0;
       if (expenseBudgetInput && tripState.budget > 0) {
         expenseBudgetInput.value = tripState.budget;
@@ -231,23 +239,44 @@
         return `${formatted} ${SYMBOLS[code] || code}`;
       };
 
+      const formatSignedMoney = (amount, code) => {
+        const sign = amount > 0 ? '+' : '';
+        return `${sign}${formatMoney(amount, code)}`;
+      };
+
       const renderExpenses = () => {
         const items = tripState.expenses;
-        let totalBase = 0;
+        let directTotalBase = 0;
         const byCategory = {};
 
         items.forEach((exp) => {
           const converted = toBaseCurrency(exp.amount, exp.currency);
-          totalBase += converted;
+          directTotalBase += converted;
           byCategory[exp.category] = (byCategory[exp.category] || 0) + converted;
         });
 
+        // Ajuste de deudas sobre tu gasto real:
+        // Lo que debes suma a tu gasto; lo que te deben lo reduce.
+        let debtAdjustmentBase = 0;
+        tripState.debts.forEach((debt) => {
+          const converted = toBaseCurrency(debt.amount, debt.currency);
+          debtAdjustmentBase += debt.type === 'i_owe' ? converted : -converted;
+        });
+
+        const totalBase = directTotalBase + debtAdjustmentBase;
+
         if (expenseTotalEl) expenseTotalEl.textContent = formatMoney(totalBase, baseCode);
+
+        if (expenseBreakdownEl) {
+          expenseBreakdownEl.textContent = tripState.debts.length
+            ? `Directos: ${formatMoney(directTotalBase, baseCode)} · Deudas: ${formatSignedMoney(debtAdjustmentBase, baseCode)}`
+            : '';
+        }
 
         const budget = Number(tripState.budget) || 0;
         if (budget > 0) {
           const remaining = budget - totalBase;
-          const pct = Math.round((totalBase / budget) * 100);
+          const pct = Math.max(0, Math.round((totalBase / budget) * 100));
 
           if (expenseRemainingEl) {
             expenseRemainingEl.textContent = formatMoney(remaining, baseCode);
@@ -322,6 +351,157 @@
         });
       };
 
+      const renderDebts = () => {
+        if (!debtListEl) return;
+
+        const debts = tripState.debts;
+        let pendingOwedToMe = 0;
+        let pendingIOwe = 0;
+        const peopleMap = new Map();
+        const uniqueNames = new Map();
+
+        debts.forEach((d) => {
+          const key = d.person.trim().toLowerCase();
+          if (!uniqueNames.has(key)) uniqueNames.set(key, d.person.trim());
+
+          if (d.settled) return;
+
+          const converted = toBaseCurrency(d.amount, d.currency);
+          if (d.type === 'owed_to_me') pendingOwedToMe += converted;
+          else pendingIOwe += converted;
+
+          const entry = peopleMap.get(key) || { name: uniqueNames.get(key), net: 0 };
+          entry.net += d.type === 'owed_to_me' ? converted : -converted;
+          peopleMap.set(key, entry);
+        });
+
+        // Autocompletado de nombres ya usados
+        if (debtPeopleListEl) {
+          debtPeopleListEl.innerHTML = Array.from(uniqueNames.values())
+            .map((name) => `<option value="${escapeHTML(name)}"></option>`)
+            .join('');
+        }
+
+        // Resumen global de pendientes
+        if (debtSummaryChipsEl) {
+          if (pendingOwedToMe === 0 && pendingIOwe === 0) {
+            debtSummaryChipsEl.innerHTML = '<span class="debt-pill neutral">Sin deudas pendientes</span>';
+          } else {
+            const chips = [];
+            if (pendingOwedToMe > 0) {
+              chips.push(`<span class="debt-pill positive">Te deben ${formatMoney(pendingOwedToMe, baseCode)}</span>`);
+            }
+            if (pendingIOwe > 0) {
+              chips.push(`<span class="debt-pill negative">Debes ${formatMoney(pendingIOwe, baseCode)}</span>`);
+            }
+            debtSummaryChipsEl.innerHTML = chips.join('');
+          }
+        }
+
+        // Balance neto agrupado por compañero (solo deudas pendientes)
+        if (debtBalancesEl) {
+          const balances = Array.from(peopleMap.values()).sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+          if (!balances.length) {
+            debtBalancesEl.style.display = 'none';
+            debtBalancesEl.innerHTML = '';
+          } else {
+            debtBalancesEl.style.display = 'grid';
+            debtBalancesEl.innerHTML = balances
+              .map((person) => {
+                const isZero = Math.abs(person.net) < 0.005;
+                const isPositive = person.net > 0;
+                const statusLabel = isZero ? 'En paz' : isPositive ? 'Te debe (neto)' : 'Le debes (neto)';
+                const amountClass = isZero ? '' : isPositive ? 'positive' : 'negative';
+                const displayAmount = isZero
+                  ? formatMoney(0, baseCode)
+                  : `${isPositive ? '+' : '-'}${formatMoney(Math.abs(person.net), baseCode)}`;
+
+                return `
+                  <div class="debt-balance-card">
+                    <div>
+                      <div class="debt-balance-name">${escapeHTML(person.name)}</div>
+                      <div class="debt-balance-status">${statusLabel}</div>
+                    </div>
+                    <div class="debt-balance-amount ${amountClass}">${displayAmount}</div>
+                  </div>
+                `;
+              })
+              .join('');
+          }
+        }
+
+        if (!debts.length) {
+          debtListEl.innerHTML = '<li class="expense-empty">No hay deudas registradas con compañeros.</li>';
+          return;
+        }
+
+        // Pendientes arriba, saldadas (tachadas) debajo
+        const sortedDebts = [...debts].sort((a, b) => Number(a.settled) - Number(b.settled));
+
+        debtListEl.innerHTML = sortedDebts
+          .map((debt) => {
+            const converted = toBaseCurrency(debt.amount, debt.currency);
+            const showConverted = debt.currency !== baseCode;
+            const dirClass = debt.type === 'owed_to_me' ? 'owed-to-me' : 'i-owe';
+            const dirLabel = debt.type === 'owed_to_me' ? 'Te debe' : 'Le debes';
+
+            return `
+              <li class="debt-row ${debt.settled ? 'settled' : ''}">
+                <input
+                  type="checkbox"
+                  class="debt-check"
+                  ${debt.settled ? 'checked' : ''}
+                  data-debt-toggle="${escapeHTML(debt.id)}"
+                  aria-label="Marcar deuda con ${escapeHTML(debt.person)} como saldada"
+                >
+                <div class="expense-row-main">
+                  <div class="expense-row-title">
+                    <span class="debt-direction-tag ${dirClass}">${dirLabel}</span>${escapeHTML(debt.person)} · ${escapeHTML(debt.concept)}
+                    ${debt.settled ? '<span class="debt-settled-tag">Saldada</span>' : ''}
+                  </div>
+                  <div class="expense-row-meta">${escapeHTML(debt.date)}</div>
+                </div>
+                <div class="expense-row-right">
+                  <div class="expense-row-amount">
+                    ${formatMoney(debt.amount, debt.currency)}
+                    ${showConverted ? `<span class="expense-sub-amount">≈ ${formatMoney(converted, baseCode)}</span>` : ''}
+                  </div>
+                  ${
+                    debt.settled
+                      ? `<button type="button" class="checklist-del" data-debt-del="${escapeHTML(debt.id)}" aria-label="Eliminar deuda saldada">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </li>
+            `;
+          })
+          .join('');
+
+        debtListEl.querySelectorAll('[data-debt-toggle]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const item = tripState.debts.find((d) => d.id === cb.dataset.debtToggle);
+            if (!item) return;
+            item.settled = cb.checked;
+            saveTripState(tripState);
+            renderDebts();
+            renderExpenses();
+            showToast(item.settled ? 'Deuda saldada (ya puedes eliminarla)' : 'Deuda marcada como pendiente');
+          });
+        });
+
+        debtListEl.querySelectorAll('[data-debt-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            tripState.debts = tripState.debts.filter((d) => d.id !== btn.dataset.debtDel);
+            saveTripState(tripState);
+            renderDebts();
+            renderExpenses();
+            showToast('Deuda eliminada');
+          });
+        });
+      };
+
       expenseBudgetInput?.addEventListener('input', () => {
         const val = parseFloat(expenseBudgetInput.value);
         tripState.budget = Number.isFinite(val) && val >= 0 ? val : 0;
@@ -358,7 +538,42 @@
         showToast('Gasto añadido');
       });
 
+      debtForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const typeSelect = document.getElementById('debt-type');
+        const personInput = document.getElementById('debt-person');
+        const conceptInput = document.getElementById('debt-concept');
+        const amountInput = document.getElementById('debt-amount');
+        const currencySelect = document.getElementById('debt-currency');
+
+        const person = personInput.value.trim();
+        const concept = conceptInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        if (!person || !concept || !Number.isFinite(amount) || amount <= 0) return;
+
+        const todayLabel = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+        tripState.debts.unshift({
+          id: `debt-${Date.now()}`,
+          type: typeSelect.value,
+          person,
+          concept,
+          amount,
+          currency: currencySelect.value,
+          date: todayLabel,
+          settled: false
+        });
+
+        saveTripState(tripState);
+        conceptInput.value = '';
+        amountInput.value = '';
+        renderDebts();
+        renderExpenses();
+        showToast('Deuda registrada');
+      });
+
       renderExpenses();
+      renderDebts();
     }
 
     // 6. Botón compartir (nativo en iPhone)

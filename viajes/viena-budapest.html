@@ -217,8 +217,9 @@
     <section class="trip-tab-panel" data-panel="expenses">
       <div class="expense-summary-grid tabular">
         <div class="expense-kpi">
-          <div class="expense-kpi-label">Total gastado</div>
+          <div class="expense-kpi-label">Gasto total real</div>
           <div class="expense-kpi-value" id="expense-total">0,00 €</div>
+          <div class="expense-kpi-sub" id="expense-breakdown"></div>
         </div>
         <div class="expense-kpi">
           <div class="expense-kpi-label">Presupuesto (<span id="expense-base-symbol">€</span>)</div>
@@ -243,7 +244,7 @@
         <div class="expense-cat-chips tabular" id="expense-categories"></div>
       </div>
 
-      <div class="card-panel">
+      <div class="card-panel" style="margin-bottom:16px;">
         <h2 style="margin:0 0 12px;font-size:16px;">Registrar gasto</h2>
         <form class="expense-form-grid" id="expense-form">
           <input type="text" id="expense-title" placeholder="Concepto (ej. Tren Viena–Budapest)" required>
@@ -266,6 +267,38 @@
         </form>
 
         <ul class="expense-list tabular" id="expense-list"></ul>
+      </div>
+
+      <div class="card-panel">
+        <div class="debt-card-header">
+          <div>
+            <h2 style="margin:0;font-size:16px;">Deudas con compañeros</h2>
+            <p style="margin:2px 0 0;font-size:12.5px;color:var(--text-secondary);">Marca la casilla al saldar una deuda para tacharla y habilitar su borrado.</p>
+          </div>
+          <div class="debt-summary-chips tabular" id="debt-summary-chips"></div>
+        </div>
+
+        <div class="debt-balance-grid tabular" id="debt-net-balances"></div>
+
+        <form class="debt-form-grid" id="debt-form">
+          <select id="debt-type" aria-label="Tipo de deuda">
+            <option value="owed_to_me">Me debe</option>
+            <option value="i_owe">Le debo</option>
+          </select>
+          <input type="text" id="debt-person" list="debt-people-list" placeholder="Compañero" required>
+          <datalist id="debt-people-list"></datalist>
+          <input type="text" id="debt-concept" placeholder="Concepto (ej. Cena, entradas...)" required>
+          <input type="number" id="debt-amount" step="0.01" min="0.01" placeholder="Importe" required>
+          <select id="debt-currency" aria-label="Divisa de la deuda">
+            <option value="EUR">EUR (€)</option>
+            <option value="HUF">HUF (Ft)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+          <button class="btn btn-primary" type="submit">Añadir</button>
+        </form>
+
+        <ul class="expense-list tabular" id="debt-list"></ul>
       </div>
     </section>
 
