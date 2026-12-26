@@ -8,6 +8,15 @@
   const tripId = document.body.dataset.tripId || 'trip';
   const STORAGE_KEY = `atlas_trip_detail_${tripId}_v1`;
 
+  const THEME_META_COLORS = {
+    light: '#F5F5F7',
+    dark: '#0A0A0C',
+    cartoon: '#FFF8E7',
+    pixel: '#1A1C2C',
+    journal: '#F4EDE0',
+    cyber: '#090B1A'
+  };
+
   let toastTimer = null;
   function showToast(message) {
     const el = document.getElementById('toast');
@@ -34,12 +43,20 @@
     try {
       const saved = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
       const pref = saved.theme || 'auto';
-      const isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const theme =
+        pref !== 'auto' && THEME_META_COLORS[pref]
+          ? pref
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      document.documentElement.setAttribute('data-theme', theme);
       const meta = document.getElementById('theme-color-meta');
-      if (meta) meta.setAttribute('content', isDark ? '#0A0A0C' : '#F5F5F7');
+      if (meta) meta.setAttribute('content', THEME_META_COLORS[theme] || '#F5F5F7');
     } catch {}
   }
+
+  applyTheme();
+  window.addEventListener('pageshow', applyTheme);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
   function escapeHTML(str) {
     const div = document.createElement('div');
@@ -51,7 +68,7 @@
     applyTheme();
     const tripState = loadTripState();
 
-    // 1. Pestañas segmentadas (Itinerario, Logística, Equipaje, Notas)
+    // 1. Pestañas segmentadas (Itinerario, Logística, Restaurantes, Gastos, Equipaje, Notas)
     document.querySelectorAll('[data-trip-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tripTab;
@@ -589,9 +606,9 @@
 
     if (restaurantMapEl && restaurantForm && restaurantListEl) {
       const COUNTRY_PRESETS = {
-        AT: { label: 'Austria (Viena)', short: 'Austria', center: [48.2082, 16.3738], zoom: 13, query: 'Vienna, Austria' },
-        SK: { label: 'Eslovaquia (Bratislava)', short: 'Eslovaquia', center: [48.1486, 17.1077], zoom: 13, query: 'Bratislava, Slovakia' },
-        HU: { label: 'Hungría (Budapest)', short: 'Hungría', center: [47.4979, 19.0402], zoom: 13, query: 'Budapest, Hungary' },
+        AT: { label: 'Austria (Viena)', short: 'Viena', center: [48.2082, 16.3738], zoom: 13, query: 'Vienna, Austria' },
+        SK: { label: 'Eslovaquia (Bratislava)', short: 'Bratislava', center: [48.1486, 17.1077], zoom: 13, query: 'Bratislava, Slovakia' },
+        HU: { label: 'Hungría (Budapest)', short: 'Budapest', center: [47.4979, 19.0402], zoom: 13, query: 'Budapest, Hungary' },
         ES: { label: 'España', short: 'España', center: [40.4168, -3.7038], zoom: 6, query: 'Spain' },
         FR: { label: 'Francia', short: 'Francia', center: [48.8566, 2.3522], zoom: 6, query: 'France' },
         IT: { label: 'Italia', short: 'Italia', center: [41.9028, 12.4964], zoom: 6, query: 'Italy' },
