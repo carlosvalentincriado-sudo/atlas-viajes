@@ -11,23 +11,25 @@
     PACKING: 'atlas_global_packing_v1'
   };
 
+  const TRIP_DETAIL_PREFIX = 'atlas_trip_detail_';
+
   // Viajes iniciales con sus páginas HTML independientes ya configuradas
   const DEFAULT_TRIPS = [
-      {
-        id: 'viena-budapest',
-        destination: 'Viena – Budapest',
-        country: 'Austria · Hungría',
-        startDate: '2027-01-30',
-        endDate: '2027-02-07', // Cambia aquí la fecha exacta de vuelta
-        tag: 'Invierno y Cultura',
-        budget: '',
-        transport: 'Vuelo + Flixbus',
-        coverClass: 'cover-alpine',
-        coverImage: '',
-        file: './viajes/viena-budapest.html',
-        hasHtmlFile: true
-      }
-    ];
+    {
+      id: 'viena-budapest',
+      destination: 'Viena – Budapest',
+      country: 'Austria · Hungría',
+      startDate: '2027-01-30',
+      endDate: '2027-02-07', // Cambia aquí la fecha exacta de vuelta
+      tag: 'Invierno y Cultura',
+      budget: '',
+      transport: 'Vuelo + Flixbus',
+      coverClass: 'cover-alpine',
+      coverImage: '',
+      file: './viajes/viena-budapest.html',
+      hasHtmlFile: true
+    }
+  ];
 
   const DEFAULT_PACKING = [
     { id: 'p1', text: 'DNI / Pasaporte vigente', done: true },
@@ -203,6 +205,42 @@
     localStorage.setItem(STORAGE_KEYS.PACKING, JSON.stringify(state.packing));
   }
 
+  function collectTripDetails() {
+    const tripDetails = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(TRIP_DETAIL_PREFIX)) continue;
+
+      const rawValue = localStorage.getItem(key);
+      if (rawValue === null) continue;
+
+      try {
+        tripDetails[key] = JSON.parse(rawValue);
+      } catch {
+        tripDetails[key] = rawValue;
+      }
+    }
+    return tripDetails;
+  }
+
+  function restoreTripDetails(tripDetails) {
+    if (!tripDetails || typeof tripDetails !== 'object' || Array.isArray(tripDetails)) {
+      return 0;
+    }
+
+    let restoredCount = 0;
+    Object.entries(tripDetails).forEach(([key, value]) => {
+      if (!key.startsWith(TRIP_DETAIL_PREFIX)) return;
+      if (value === undefined || value === null) return;
+
+      const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+      localStorage.setItem(key, serialized);
+      restoredCount++;
+    });
+
+    return restoredCount;
+  }
+
   /* ------------------------------------------------------------------------
      TEMA Y ENTORNO PWA
      ------------------------------------------------------------------------ */
@@ -335,6 +373,7 @@
       showToast('No se pudo actualizar. Inténtalo de nuevo');
     }
   }
+
   /* ------------------------------------------------------------------------
      NAVEGACIÓN ENTRE VISTAS
      ------------------------------------------------------------------------ */
@@ -1158,7 +1197,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function openCustomTripModal(tripId) {
@@ -1422,15 +1461,25 @@
 
     // Exportar / Importar JSON
     document.getElementById('btn-export-data')?.addEventListener('click', () => {
+      const tripDetails = collectTripDetails();
       const payload = {
-        version: 1,
+        app: 'Atlas',
+        version: 2,
         exportedAt: new Date().toISOString(),
         trips: state.trips,
         settings: state.settings,
-        packing: state.packing
+        packing: state.packing,
+        tripDetails
       };
-      downloadFile('atlas-backup.json', JSON.stringify(payload, null, 2), 'application/json');
-      showToast('Copia de seguridad descargada');
+      const filename = `atlas-backup-${toISODate(new Date())}.json`;
+      downloadFile(filename, JSON.stringify(payload, null, 2), 'application/json');
+
+      const tripCount = Object.keys(tripDetails).length;
+      showToast(
+        tripCount > 0
+          ? `Copia descargada (${tripCount} ${tripCount === 1 ? 'viaje' : 'viajes'} con sus datos)`
+          : 'Copia de seguridad descargada'
+      );
     });
 
     document.getElementById('input-import-data')?.addEventListener('change', (e) => {
@@ -1440,16 +1489,51 @@
       reader.onload = (ev) => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.trips)) state.trips = data.trips;
-          if (data.settings) state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
-          if (Array.isArray(data.packing)) state.packing = data.packing;
-          saveTrips();
-          saveSettings();
-          savePacking();
+          if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            throw new Error('JSON inválido');
+          }
+
+          const hasSettings =
+            data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings);
+          const hasTripDetails =
+            data.tripDetails && typeof data.tripDetails === 'object' && !Array.isArray(data.tripDetails);
+
+          if (
+            !Array.isArray(data.trips) &&
+            !hasSettings &&
+            !Array.isArray(data.packing) &&
+            !hasTripDetails
+          ) {
+            showToast('El archivo no contiene datos de Atlas');
+            return;
+          }
+
+          if (Array.isArray(data.trips)) {
+            state.trips = data.trips;
+            saveTrips();
+          }
+          if (hasSettings) {
+            state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+            saveSettings();
+          }
+          if (Array.isArray(data.packing)) {
+            state.packing = data.packing;
+            savePacking();
+          }
+
+          const restoredTrips = restoreTripDetails(data.tripDetails);
+
           applyTheme();
           renderTrips();
+          if (state.activeView === 'calendar') renderCalendar();
+          if (state.activeView === 'summary') renderSummary();
           syncSettingsUI();
-          showToast('Copia restaurada correctamente');
+
+          showToast(
+            restoredTrips > 0
+              ? `Copia restaurada (${restoredTrips} ${restoredTrips === 1 ? 'viaje' : 'viajes'} con sus datos)`
+              : 'Copia restaurada (sin detalles de viaje en el archivo)'
+          );
         } catch {
           showToast('Archivo JSON no válido');
         }
