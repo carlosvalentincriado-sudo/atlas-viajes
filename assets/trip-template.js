@@ -695,8 +695,8 @@
       const renderCountryFilters = () => {
         if (!restaurantFiltersEl) return;
 
-        // Mostrar siempre Todos + países por defecto del viaje (AT, HU) + cualquier otro país usado
-        const codes = new Set(['AT','SK', 'HU']);
+        // Mostrar siempre Todos + Viena, Bratislava y Budapest encima del mapa
+        const codes = new Set(['AT', 'SK', 'HU']);
         tripState.restaurants.forEach((r) => {
           if (r.country && COUNTRY_PRESETS[r.country]) codes.add(r.country);
         });
