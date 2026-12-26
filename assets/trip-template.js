@@ -590,6 +590,7 @@
     if (restaurantMapEl && restaurantForm && restaurantListEl) {
       const COUNTRY_PRESETS = {
         AT: { label: 'Austria (Viena)', short: 'Austria', center: [48.2082, 16.3738], zoom: 13, query: 'Vienna, Austria' },
+        SK: { label: 'Eslovaquia (Bratislava)', short: 'Eslovaquia', center: [48.1486, 17.1077], zoom: 13, query: 'Bratislava, Slovakia' },
         HU: { label: 'Hungría (Budapest)', short: 'Hungría', center: [47.4979, 19.0402], zoom: 13, query: 'Budapest, Hungary' },
         ES: { label: 'España', short: 'España', center: [40.4168, -3.7038], zoom: 6, query: 'Spain' },
         FR: { label: 'Francia', short: 'Francia', center: [48.8566, 2.3522], zoom: 6, query: 'France' },
@@ -695,7 +696,7 @@
         if (!restaurantFiltersEl) return;
 
         // Mostrar siempre Todos + países por defecto del viaje (AT, HU) + cualquier otro país usado
-        const codes = new Set(['AT', 'HU']);
+        const codes = new Set(['AT','SK', 'HU']);
         tripState.restaurants.forEach((r) => {
           if (r.country && COUNTRY_PRESETS[r.country]) codes.add(r.country);
         });

@@ -1003,6 +1003,7 @@
           <select id="restaurant-country" aria-label="País del mapa">
             <option value="AT">Austria (Viena)</option>
             <option value="HU">Hungría (Budapest)</option>
+            <option value="SK">Eslovaquia (Bratislava)</option>
             <option value="ES">España</option>
             <option value="FR">Francia</option>
             <option value="IT">Italia</option>
