@@ -896,6 +896,8 @@
     })();
   </script>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 </head>
 <body data-trip-id="${escapeHTML(trip.id)}">
   <header class="trip-page-nav">
@@ -931,6 +933,7 @@
       <div class="segmented-control" role="tablist">
         <button class="segment-btn active" data-trip-tab="itinerary" type="button">Itinerario</button>
         <button class="segment-btn" data-trip-tab="logistics" type="button">Logística</button>
+        <button class="segment-btn" data-trip-tab="restaurants" type="button">Restaurantes</button>
         <button class="segment-btn" data-trip-tab="expenses" type="button">Gastos</button>
         <button class="segment-btn" data-trip-tab="packing" type="button">Equipaje</button>
         <button class="segment-btn" data-trip-tab="notes" type="button">Notas</button>
@@ -978,6 +981,50 @@
           <p>Dirección y horarios de entrada y salida.</p>
           <button type="button" class="code-pill" data-copy="SIN-RESERVA">Reserva: SIN-RESERVA</button>
         </div>
+      </div>
+    </section>
+
+    <section class="trip-tab-panel" data-panel="restaurants">
+      <div class="card-panel" style="margin-bottom:16px;">
+        <div class="restaurant-map-header">
+          <div>
+            <h2 style="margin:0;font-size:16px;">Mapa de restaurantes</h2>
+            <p class="restaurant-hint" id="restaurant-map-hint">Elige un país para centrar el mapa o toca en él para fijar un punto exacto.</p>
+          </div>
+          <div class="restaurant-country-filters" id="restaurant-country-filters"></div>
+        </div>
+
+        <div class="restaurant-map" id="restaurant-map" aria-label="Mapa interactivo de restaurantes"></div>
+      </div>
+
+      <div class="card-panel">
+        <h2 style="margin:0 0 12px;font-size:16px;">Añadir restaurante</h2>
+        <form class="restaurant-form-grid" id="restaurant-form">
+          <select id="restaurant-country" aria-label="País del mapa">
+            <option value="AT">Austria (Viena)</option>
+            <option value="HU">Hungría (Budapest)</option>
+            <option value="ES">España</option>
+            <option value="FR">Francia</option>
+            <option value="IT">Italia</option>
+            <option value="DE">Alemania</option>
+            <option value="CZ">República Checa</option>
+            <option value="GB">Reino Unido</option>
+            <option value="PT">Portugal</option>
+            <option value="JP">Japón</option>
+            <option value="US">Estados Unidos</option>
+          </select>
+          <input type="text" id="restaurant-name" placeholder="Nombre (ej. Figlmüller, Mazel Tov)" required>
+          <input type="text" id="restaurant-address" placeholder="Dirección o barrio (opcional si marcas en mapa)">
+          <input type="text" id="restaurant-note" placeholder="Nota (ej. Schnitzel, reservar)">
+          <button class="btn btn-primary" type="submit" id="restaurant-submit-btn">Añadir al mapa</button>
+        </form>
+
+        <div class="restaurant-pin-status" id="restaurant-pin-status" hidden>
+          <span id="restaurant-pin-text"></span>
+          <button type="button" class="restaurant-pin-clear" id="restaurant-pin-clear">Quitar punto</button>
+        </div>
+
+        <ul class="expense-list" id="restaurant-list"></ul>
       </div>
     </section>
 

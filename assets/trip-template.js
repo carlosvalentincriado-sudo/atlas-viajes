@@ -576,6 +576,373 @@
       renderDebts();
     }
 
+    // 5.6 Pestaña de Restaurantes y mapa interactivo (Leaflet + OpenStreetMap)
+    const restaurantMapEl = document.getElementById('restaurant-map');
+    const restaurantForm = document.getElementById('restaurant-form');
+    const restaurantListEl = document.getElementById('restaurant-list');
+    const restaurantCountrySelect = document.getElementById('restaurant-country');
+    const restaurantFiltersEl = document.getElementById('restaurant-country-filters');
+    const restaurantPinStatusEl = document.getElementById('restaurant-pin-status');
+    const restaurantPinTextEl = document.getElementById('restaurant-pin-text');
+    const restaurantPinClearBtn = document.getElementById('restaurant-pin-clear');
+    const restaurantSubmitBtn = document.getElementById('restaurant-submit-btn');
+
+    if (restaurantMapEl && restaurantForm && restaurantListEl) {
+      const COUNTRY_PRESETS = {
+        AT: { label: 'Austria (Viena)', short: 'Austria', center: [48.2082, 16.3738], zoom: 13, query: 'Vienna, Austria' },
+        HU: { label: 'Hungría (Budapest)', short: 'Hungría', center: [47.4979, 19.0402], zoom: 13, query: 'Budapest, Hungary' },
+        ES: { label: 'España', short: 'España', center: [40.4168, -3.7038], zoom: 6, query: 'Spain' },
+        FR: { label: 'Francia', short: 'Francia', center: [48.8566, 2.3522], zoom: 6, query: 'France' },
+        IT: { label: 'Italia', short: 'Italia', center: [41.9028, 12.4964], zoom: 6, query: 'Italy' },
+        DE: { label: 'Alemania', short: 'Alemania', center: [52.52, 13.405], zoom: 6, query: 'Germany' },
+        CZ: { label: 'República Checa', short: 'Chequia', center: [50.0755, 14.4378], zoom: 12, query: 'Prague, Czechia' },
+        GB: { label: 'Reino Unido', short: 'Reino Unido', center: [51.5074, -0.1278], zoom: 6, query: 'United Kingdom' },
+        PT: { label: 'Portugal', short: 'Portugal', center: [38.7223, -9.1393], zoom: 7, query: 'Portugal' },
+        JP: { label: 'Japón', short: 'Japón', center: [35.6762, 139.6503], zoom: 6, query: 'Japan' },
+        US: { label: 'Estados Unidos', short: 'EE. UU.', center: [40.7128, -74.006], zoom: 5, query: 'United States' }
+      };
+
+      if (!Array.isArray(tripState.restaurants)) tripState.restaurants = [];
+
+      let map = null;
+      let markersLayer = null;
+      let draftMarker = null;
+      let selectedCoords = null;
+      let activeCountryFilter = 'ALL';
+      const markerById = new Map();
+
+      const clearSelectedCoords = () => {
+        selectedCoords = null;
+        if (draftMarker && map) {
+          map.removeLayer(draftMarker);
+          draftMarker = null;
+        }
+        if (restaurantPinStatusEl) restaurantPinStatusEl.hidden = true;
+      };
+
+      const setDraftCoords = (lat, lng) => {
+        selectedCoords = { lat, lng };
+        if (map && window.L) {
+          if (draftMarker) {
+            draftMarker.setLatLng([lat, lng]);
+          } else {
+            draftMarker = window.L.circleMarker([lat, lng], {
+              radius: 9,
+              color: '#007aff',
+              fillColor: '#007aff',
+              fillOpacity: 0.35,
+              weight: 2.5
+            }).addTo(map);
+          }
+        }
+        if (restaurantPinStatusEl && restaurantPinTextEl) {
+          restaurantPinTextEl.textContent = `Punto fijado en el mapa (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          restaurantPinStatusEl.hidden = false;
+        }
+      };
+
+      const focusCountryOnMap = (code) => {
+        if (!map) return;
+        const preset = COUNTRY_PRESETS[code] || COUNTRY_PRESETS.AT;
+        map.flyTo(preset.center, preset.zoom, { duration: 0.7 });
+      };
+
+      const buildExternalMapsUrl = (rest) => {
+        const isApple = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+        if (isApple) {
+          return `https://maps.apple.com/?ll=${rest.lat},${rest.lng}&q=${encodeURIComponent(rest.name)}`;
+        }
+        return `https://www.google.com/maps/search/?api=1&query=${rest.lat},${rest.lng}`;
+      };
+
+      const initMapIfNeeded = () => {
+        if (map) {
+          setTimeout(() => map.invalidateSize(), 120);
+          return;
+        }
+
+        if (typeof window.L === 'undefined') {
+          restaurantMapEl.innerHTML =
+            '<div class="restaurant-map-offline">El mapa requiere conexión a internet para cargarse, pero puedes consultar tus restaurantes guardados abajo.</div>';
+          return;
+        }
+
+        const initialCode = restaurantCountrySelect?.value || 'AT';
+        const initialPreset = COUNTRY_PRESETS[initialCode] || COUNTRY_PRESETS.AT;
+
+        map = window.L.map(restaurantMapEl, {
+          zoomControl: true,
+          scrollWheelZoom: false
+        }).setView(initialPreset.center, initialPreset.zoom);
+
+        window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(map);
+
+        markersLayer = window.L.layerGroup().addTo(map);
+
+        // Permitir tocar en el mapa para fijar manualmente la ubicación de un nuevo restaurante
+        map.on('click', (e) => {
+          setDraftCoords(e.latlng.lat, e.latlng.lng);
+        });
+
+        renderMapMarkers(true);
+        setTimeout(() => map.invalidateSize(), 120);
+      };
+
+      const renderCountryFilters = () => {
+        if (!restaurantFiltersEl) return;
+
+        // Mostrar siempre Todos + países por defecto del viaje (AT, HU) + cualquier otro país usado
+        const codes = new Set(['AT', 'HU']);
+        tripState.restaurants.forEach((r) => {
+          if (r.country && COUNTRY_PRESETS[r.country]) codes.add(r.country);
+        });
+
+        const buttons = [
+          `<button type="button" class="restaurant-filter-btn ${activeCountryFilter === 'ALL' ? 'active' : ''}" data-country-filter="ALL">Todos</button>`,
+          ...Array.from(codes).map((code) => {
+            const label = COUNTRY_PRESETS[code]?.short || code;
+            return `<button type="button" class="restaurant-filter-btn ${activeCountryFilter === code ? 'active' : ''}" data-country-filter="${code}">${escapeHTML(label)}</button>`;
+          })
+        ];
+
+        restaurantFiltersEl.innerHTML = buttons.join('');
+
+        restaurantFiltersEl.querySelectorAll('[data-country-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCountryFilter = btn.dataset.countryFilter;
+            if (activeCountryFilter !== 'ALL' && restaurantCountrySelect) {
+              restaurantCountrySelect.value = activeCountryFilter;
+            }
+            renderRestaurants(true);
+          });
+        });
+      };
+
+      const renderMapMarkers = (shouldFitBounds = false) => {
+        if (!map || !markersLayer || typeof window.L === 'undefined') return;
+
+        markersLayer.clearLayers();
+        markerById.clear();
+
+        const visible =
+          activeCountryFilter === 'ALL'
+            ? tripState.restaurants
+            : tripState.restaurants.filter((r) => r.country === activeCountryFilter);
+
+        const coordsList = [];
+
+        visible.forEach((rest) => {
+          if (typeof rest.lat !== 'number' || typeof rest.lng !== 'number') return;
+
+          const countryShort = COUNTRY_PRESETS[rest.country]?.short || rest.country;
+          const popupHtml = `
+            <div style="min-width:150px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">
+              <strong style="font-size:14px;display:block;margin-bottom:2px;">${escapeHTML(rest.name)}</strong>
+              <span style="font-size:12px;color:#666;display:block;">${escapeHTML(countryShort)}${rest.address ? ' · ' + escapeHTML(rest.address) : ''}</span>
+              ${rest.note ? `<div style="font-size:12px;margin-top:4px;">${escapeHTML(rest.note)}</div>` : ''}
+              <a href="${buildExternalMapsUrl(rest)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#007aff;text-decoration:none;">Cómo llegar →</a>
+            </div>
+          `;
+
+          const marker = window.L.marker([rest.lat, rest.lng]).bindPopup(popupHtml);
+          marker.addTo(markersLayer);
+          markerById.set(rest.id, marker);
+          coordsList.push([rest.lat, rest.lng]);
+        });
+
+        if (!shouldFitBounds) return;
+
+        if (coordsList.length === 1) {
+          map.flyTo(coordsList[0], 15, { duration: 0.6 });
+        } else if (coordsList.length > 1) {
+          map.fitBounds(coordsList, { padding: [36, 36], maxZoom: 15 });
+        } else if (activeCountryFilter !== 'ALL') {
+          focusCountryOnMap(activeCountryFilter);
+        }
+      };
+
+      const renderRestaurants = (shouldFitMap = false) => {
+        renderCountryFilters();
+        renderMapMarkers(shouldFitMap);
+
+        const visible =
+          activeCountryFilter === 'ALL'
+            ? tripState.restaurants
+            : tripState.restaurants.filter((r) => r.country === activeCountryFilter);
+
+        if (!visible.length) {
+          restaurantListEl.innerHTML =
+            '<li class="expense-empty">Todavía no has guardado restaurantes en esta vista. Elige un país y añade tu primero arriba.</li>';
+          return;
+        }
+
+        restaurantListEl.innerHTML = visible
+          .map((rest) => {
+            const countryLabel = COUNTRY_PRESETS[rest.country]?.short || rest.country;
+            const metaParts = [rest.address, rest.note].filter(Boolean).join(' · ');
+            return `
+              <li class="restaurant-row" data-rest-focus="${escapeHTML(rest.id)}">
+                <div class="expense-row-main">
+                  <div class="expense-row-title">
+                    <span class="restaurant-country-badge">${escapeHTML(countryLabel)}</span>${escapeHTML(rest.name)}
+                  </div>
+                  <div class="expense-row-meta">${escapeHTML(metaParts || 'Ubicación guardada en el mapa')}</div>
+                </div>
+                <div class="restaurant-actions">
+                  <a class="restaurant-maps-link" href="${buildExternalMapsUrl(rest)}" target="_blank" rel="noopener" data-stop-focus="true">Mapas</a>
+                  <button type="button" class="checklist-del" data-rest-del="${escapeHTML(rest.id)}" aria-label="Eliminar restaurante">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </li>
+            `;
+          })
+          .join('');
+
+        restaurantListEl.querySelectorAll('[data-stop-focus]').forEach((el) => {
+          el.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        restaurantListEl.querySelectorAll('[data-rest-focus]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const rest = tripState.restaurants.find((r) => r.id === row.dataset.restFocus);
+            if (!rest || !map) return;
+            map.flyTo([rest.lat, rest.lng], 16, { duration: 0.6 });
+            const marker = markerById.get(rest.id);
+            if (marker) marker.openPopup();
+            restaurantMapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        restaurantListEl.querySelectorAll('[data-rest-del]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            tripState.restaurants = tripState.restaurants.filter((r) => r.id !== btn.dataset.restDel);
+            saveTripState(tripState);
+            renderRestaurants(false);
+            showToast('Restaurante eliminado');
+          });
+        });
+      };
+
+      // Al cambiar el país en el formulario, centrar el mapa en ese país inmediatamente
+      restaurantCountrySelect?.addEventListener('change', () => {
+        const code = restaurantCountrySelect.value;
+        clearSelectedCoords();
+        if (map) focusCountryOnMap(code);
+      });
+
+      restaurantPinClearBtn?.addEventListener('click', clearSelectedCoords);
+
+      // Geocodificación gratuita con OpenStreetMap (Nominatim) filtrada por el país elegido
+      const geocodeRestaurant = async (name, address, countryCode) => {
+        const preset = COUNTRY_PRESETS[countryCode];
+        const cc = countryCode.toLowerCase();
+        const queries = [
+          address ? `${name}, ${address}` : null,
+          address || null,
+          preset ? `${name}, ${preset.query}` : name
+        ].filter(Boolean);
+
+        for (const q of queries) {
+          try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=${encodeURIComponent(cc)}&q=${encodeURIComponent(q)}`;
+            const res = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+            }
+          } catch {
+            return null;
+          }
+        }
+        return null;
+      };
+
+      restaurantForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('restaurant-name');
+        const addressInput = document.getElementById('restaurant-address');
+        const noteInput = document.getElementById('restaurant-note');
+
+        const country = restaurantCountrySelect.value;
+        const name = nameInput.value.trim();
+        const address = addressInput.value.trim();
+        const note = noteInput.value.trim();
+        if (!name) return;
+
+        let coords = selectedCoords;
+
+        if (!coords) {
+          if (!navigator.onLine) {
+            showToast('Sin conexión: toca el mapa para fijar el punto manualmente');
+            return;
+          }
+          if (restaurantSubmitBtn) {
+            restaurantSubmitBtn.disabled = true;
+            restaurantSubmitBtn.textContent = 'Buscando...';
+          }
+          coords = await geocodeRestaurant(name, address, country);
+          if (restaurantSubmitBtn) {
+            restaurantSubmitBtn.disabled = false;
+            restaurantSubmitBtn.textContent = 'Añadir al mapa';
+          }
+        }
+
+        if (!coords) {
+          showToast('No lo encontré automático: toca directamente en el mapa para ubicarlo');
+          return;
+        }
+
+        const newRest = {
+          id: `rest-${Date.now()}`,
+          country,
+          name,
+          address,
+          note,
+          lat: coords.lat,
+          lng: coords.lng
+        };
+
+        tripState.restaurants.unshift(newRest);
+        saveTripState(tripState);
+
+        nameInput.value = '';
+        addressInput.value = '';
+        noteInput.value = '';
+        clearSelectedCoords();
+
+        // Si el filtro estaba en otro país, cambiar al país del restaurante recién añadido
+        if (activeCountryFilter !== 'ALL' && activeCountryFilter !== country) {
+          activeCountryFilter = country;
+        }
+
+        renderRestaurants(false);
+
+        if (map) {
+          map.flyTo([newRest.lat, newRest.lng], 16, { duration: 0.7 });
+          const marker = markerById.get(newRest.id);
+          if (marker) setTimeout(() => marker.openPopup(), 350);
+        }
+
+        showToast('Restaurante añadido al mapa');
+      });
+
+      // Inicializar o recalcular el tamaño del mapa al entrar en la pestaña Restaurantes
+      document.querySelector('[data-trip-tab="restaurants"]')?.addEventListener('click', () => {
+        setTimeout(() => {
+          initMapIfNeeded();
+          renderRestaurants(true);
+        }, 80);
+      });
+
+      renderRestaurants(false);
+    }
+
     // 6. Botón compartir (nativo en iPhone)
     document.getElementById('btn-share-trip')?.addEventListener('click', async () => {
       const shareData = {
