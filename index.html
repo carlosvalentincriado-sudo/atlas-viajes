@@ -30,6 +30,32 @@
     })();
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
+        var colors = {
+          light: '#F5F5F7',
+          dark: '#0A0A0C',
+          cartoon: '#FFF8E7',
+          pixel: '#1A1C2C',
+          journal: '#F4EDE0',
+          cyber: '#090B1A'
+        };
+        var pref = saved.theme || 'auto';
+        var theme = pref !== 'auto' && colors[pref]
+          ? pref
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', colors[theme] || '#F5F5F7');
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -223,10 +249,18 @@
                   <div class="settings-row-title">Tema visual</div>
                   <div class="settings-row-desc">Adapta Atlas al aspecto de tu iPhone u ordenador</div>
                 </div>
-                <select id="setting-theme" class="settings-select">
-                  <option value="auto">Automático (sistema)</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Oscuro</option>
+                <select id="setting-theme" aria-label="Estilo visual">
+                  <optgroup label="Estándar">
+                    <option value="auto">Automático (sistema)</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option>
+                  </optgroup>
+                  <optgroup label="Estilos visuales">
+                    <option value="cartoon">Cartoon (Dibujo)</option>
+                    <option value="pixel">Pixel (8-bit)</option>
+                    <option value="journal">Cuaderno de viaje</option>
+                    <option value="cyber">Neón (Cyber)</option>
+                  </optgroup>
                 </select>
               </div>
 

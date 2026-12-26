@@ -245,14 +245,25 @@
      TEMA Y ENTORNO PWA
      ------------------------------------------------------------------------ */
 
-  function applyTheme() {
-    const pref = state.settings.theme || 'auto';
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = pref === 'dark' || (pref === 'auto' && prefersDark);
+  const THEME_META_COLORS = {
+    light: '#F5F5F7',
+    dark: '#0A0A0C',
+    cartoon: '#FFF8E7',
+    pixel: '#1A1C2C',
+    journal: '#F4EDE0',
+    cyber: '#090B1A'
+  };
 
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  function resolveTheme(pref) {
+    if (pref && pref !== 'auto' && THEME_META_COLORS[pref]) return pref;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme() {
+    const theme = resolveTheme(state.settings.theme || 'auto');
+    document.documentElement.setAttribute('data-theme', theme);
     const meta = document.getElementById('theme-color-meta');
-    if (meta) meta.setAttribute('content', isDark ? '#0A0A0C' : '#F5F5F7');
+    if (meta) meta.setAttribute('content', THEME_META_COLORS[theme] || '#F5F5F7');
   }
 
   function updateNetworkAndPWAStatus() {
@@ -934,6 +945,33 @@
       } catch (e) {}
     })();
   </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
+        var colors = {
+          light: '#F5F5F7',
+          dark: '#0A0A0C',
+          cartoon: '#FFF8E7',
+          pixel: '#1A1C2C',
+          journal: '#F4EDE0',
+          cyber: '#090B1A'
+        };
+        var pref = saved.theme || 'auto';
+        var theme = pref !== 'auto' && colors[pref]
+          ? pref
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', colors[theme] || '#F5F5F7');
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>

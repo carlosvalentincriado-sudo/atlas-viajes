@@ -2587,3 +2587,429 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   ESTILOS VISUALES PERSONALIZADOS: CARTOON, PIXEL, CUADERNO Y NEÓN
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. MODO CARTOON (CÓMIC / DIBUJO)
+   -------------------------------------------------------------------------- */
+[data-theme="cartoon"] {
+  color-scheme: light;
+  --bg-canvas: #FFF8E7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-secondary: #FFEFA8;
+  --bg-glass: rgba(255, 248, 231, 0.94);
+  --bg-glass-strong: #FFFFFF;
+  --text-primary: #1E1B18;
+  --text-secondary: #4A4035;
+  --text-tertiary: #756757;
+  --border-subtle: #1E1B18;
+  --border-strong: #1E1B18;
+  --accent: #FF5A36;
+  --accent-soft: #FFE0D6;
+  --danger: #D92B2B;
+  --danger-soft: #FFD6D6;
+  --status-current-bg: #B8F2C2;
+  --status-current-text: #115E26;
+  --shadow-sm: 2px 2px 0 #1E1B18;
+  --shadow-md: 4px 4px 0 #1E1B18;
+  --shadow-lg: 6px 6px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] body {
+  font-family: 'Fredoka', 'Chalkboard SE', 'Comic Sans MS', system-ui, sans-serif;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(30, 27, 24, 0.12) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+[data-theme="cartoon"] .trip-card,
+[data-theme="cartoon"] .card-panel,
+[data-theme="cartoon"] .info-card,
+[data-theme="cartoon"] .stat-card,
+[data-theme="cartoon"] .day-card,
+[data-theme="cartoon"] .expense-kpi,
+[data-theme="cartoon"] .spotlight-card,
+[data-theme="cartoon"] .trip-hero,
+[data-theme="cartoon"] .modal-content,
+[data-theme="cartoon"] .update-banner {
+  border: 2.5px solid #1E1B18;
+  box-shadow: 5px 5px 0 #1E1B18;
+  border-radius: 18px 22px 19px 21px;
+}
+
+[data-theme="cartoon"] .trip-cover,
+[data-theme="cartoon"] .restaurant-map {
+  border-bottom: 2.5px solid #1E1B18;
+}
+
+[data-theme="cartoon"] .restaurant-map {
+  border: 2.5px solid #1E1B18;
+  box-shadow: 4px 4px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] .restaurant-map .leaflet-tile-pane {
+  filter: saturate(1.18) contrast(1.05);
+}
+
+[data-theme="cartoon"] .btn,
+[data-theme="cartoon"] .icon-btn,
+[data-theme="cartoon"] .restaurant-filter-btn,
+[data-theme="cartoon"] .restaurant-maps-link,
+[data-theme="cartoon"] .code-pill,
+[data-theme="cartoon"] .meta-chip,
+[data-theme="cartoon"] .status-pill,
+[data-theme="cartoon"] .duration-badge {
+  border: 2px solid #1E1B18;
+  box-shadow: 2.5px 2.5px 0 #1E1B18;
+  font-weight: 600;
+}
+
+[data-theme="cartoon"] .btn-primary,
+[data-theme="cartoon"] .restaurant-filter-btn.active {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+[data-theme="cartoon"] .btn:active,
+[data-theme="cartoon"] .restaurant-filter-btn:active,
+[data-theme="cartoon"] .trip-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-theme="cartoon"] select,
+[data-theme="cartoon"] textarea {
+  border: 2px solid #1E1B18;
+  background-color: #FFFFFF;
+  color: #1E1B18;
+  box-shadow: 2px 2px 0 #1E1B18;
+  font-family: inherit;
+}
+
+[data-theme="cartoon"] .segmented-control {
+  border: 2.5px solid #1E1B18;
+  background-color: #FFEFA8;
+  box-shadow: 3px 3px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] .segment-btn.active {
+  border: 2px solid #1E1B18;
+  box-shadow: 2px 2px 0 #1E1B18;
+  background-color: #FFFFFF;
+  color: #1E1B18;
+}
+
+[data-theme="cartoon"] .expense-row,
+[data-theme="cartoon"] .debt-row,
+[data-theme="cartoon"] .debt-balance-card,
+[data-theme="cartoon"] .restaurant-row,
+[data-theme="cartoon"] .checklist-item,
+[data-theme="cartoon"] .cal-event-item {
+  border: 2px solid #1E1B18;
+  background-color: #FFFDF5;
+  box-shadow: 2.5px 2.5px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] .debt-direction-tag,
+[data-theme="cartoon"] .debt-settled-tag,
+[data-theme="cartoon"] .debt-pill,
+[data-theme="cartoon"] .restaurant-country-badge {
+  border: 1.5px solid #1E1B18;
+}
+
+[data-theme="cartoon"] .progress-bar-track {
+  border: 2px solid #1E1B18;
+  background-color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   2. MODO PIXEL (RETRO 8-BIT / RPG)
+   -------------------------------------------------------------------------- */
+[data-theme="pixel"] {
+  color-scheme: dark;
+  --bg-canvas: #1A1C2C;
+  --bg-surface: #262B44;
+  --bg-surface-secondary: #1E233A;
+  --bg-glass: rgba(26, 28, 44, 0.96);
+  --bg-glass-strong: #262B44;
+  --text-primary: #F4F4F4;
+  --text-secondary: #B8C0E0;
+  --text-tertiary: #7D87B0;
+  --border-subtle: #F4F4F4;
+  --border-strong: #FFCD75;
+  --accent: #FFCD75;
+  --accent-soft: #3D352B;
+  --danger: #EF7D57;
+  --danger-soft: #4A2424;
+  --status-current-bg: #1E4631;
+  --status-current-text: #7AE582;
+  --shadow-sm: 3px 3px 0 #0D0E17;
+  --shadow-md: 4px 4px 0 #0D0E17;
+  --shadow-lg: 6px 6px 0 #0D0E17;
+}
+
+[data-theme="pixel"] body {
+  font-family: 'Pixelify Sans', 'Courier New', monospace;
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 8px 8px;
+  letter-spacing: 0.015em;
+}
+
+[data-theme="pixel"] *,
+[data-theme="pixel"] *::before,
+[data-theme="pixel"] *::after {
+  border-radius: 0 !important;
+  font-family: 'Pixelify Sans', 'Courier New', monospace;
+}
+
+[data-theme="pixel"] img,
+[data-theme="pixel"] svg {
+  image-rendering: pixelated;
+}
+
+[data-theme="pixel"] .trip-card,
+[data-theme="pixel"] .card-panel,
+[data-theme="pixel"] .info-card,
+[data-theme="pixel"] .stat-card,
+[data-theme="pixel"] .day-card,
+[data-theme="pixel"] .expense-kpi,
+[data-theme="pixel"] .spotlight-card,
+[data-theme="pixel"] .trip-hero,
+[data-theme="pixel"] .modal-content,
+[data-theme="pixel"] .update-banner,
+[data-theme="pixel"] .restaurant-map {
+  border: 3px solid #F4F4F4;
+  box-shadow: 5px 5px 0 #0D0E17;
+}
+
+[data-theme="pixel"] .trip-cover {
+  border-bottom: 3px solid #F4F4F4;
+}
+
+[data-theme="pixel"] .restaurant-map .leaflet-tile-pane {
+  filter: contrast(1.12) saturate(0.9);
+}
+
+[data-theme="pixel"] .btn,
+[data-theme="pixel"] .icon-btn,
+[data-theme="pixel"] .restaurant-filter-btn,
+[data-theme="pixel"] .restaurant-maps-link,
+[data-theme="pixel"] .code-pill,
+[data-theme="pixel"] .meta-chip {
+  border: 2px solid #F4F4F4;
+  box-shadow: 3px 3px 0 #0D0E17;
+  text-transform: uppercase;
+}
+
+[data-theme="pixel"] .btn-primary,
+[data-theme="pixel"] .restaurant-filter-btn.active {
+  background-color: #FFCD75;
+  color: #1A1C2C;
+  border-color: #FFFFFF;
+}
+
+[data-theme="pixel"] .btn-secondary {
+  background-color: #3A4466;
+  color: #F4F4F4;
+}
+
+[data-theme="pixel"] .btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #0D0E17;
+}
+
+[data-theme="pixel"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-theme="pixel"] select,
+[data-theme="pixel"] textarea {
+  border: 2px solid #F4F4F4;
+  background-color: #121420;
+  color: #F4F4F4;
+}
+
+[data-theme="pixel"] .segmented-control {
+  border: 3px solid #F4F4F4;
+  background-color: #121420;
+}
+
+[data-theme="pixel"] .segment-btn {
+  color: #B8C0E0;
+}
+
+[data-theme="pixel"] .segment-btn.active {
+  background-color: #FFCD75;
+  color: #1A1C2C;
+}
+
+[data-theme="pixel"] .expense-row,
+[data-theme="pixel"] .debt-row,
+[data-theme="pixel"] .debt-balance-card,
+[data-theme="pixel"] .restaurant-row,
+[data-theme="pixel"] .checklist-item,
+[data-theme="pixel"] .cal-event-item {
+  border: 2px solid #5A6988;
+  background-color: #1E233A;
+}
+
+[data-theme="pixel"] .progress-bar-track {
+  border: 2px solid #F4F4F4;
+  background-color: #121420;
+}
+
+[data-theme="pixel"] .progress-bar-fill {
+  background-color: #38B764;
+}
+
+/* --------------------------------------------------------------------------
+   3. MODO CUADERNO DE VIAJE (VINTAGE / PASAPORTE)
+   -------------------------------------------------------------------------- */
+[data-theme="journal"] {
+  color-scheme: light;
+  --bg-canvas: #F4EDE0;
+  --bg-surface: #FFFDF8;
+  --bg-surface-secondary: #ECE2D0;
+  --bg-glass: rgba(244, 237, 224, 0.94);
+  --bg-glass-strong: #FFFDF8;
+  --text-primary: #2C221B;
+  --text-secondary: #625144;
+  --text-tertiary: #8D7A6B;
+  --border-subtle: #C9B99F;
+  --border-strong: #9E8A6E;
+  --accent: #B84A32;
+  --accent-soft: #F5DFD8;
+  --danger: #9B2C2C;
+  --danger-soft: #F4D8D8;
+  --status-current-bg: #DCE8D5;
+  --status-current-text: #2F5227;
+  --shadow-sm: 0 2px 6px rgba(44, 34, 27, 0.08);
+  --shadow-md: 0 6px 18px rgba(44, 34, 27, 0.1);
+  --shadow-lg: 0 12px 28px rgba(44, 34, 27, 0.14);
+}
+
+[data-theme="journal"] body {
+  font-family: 'Lora', Georgia, 'Times New Roman', serif;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(120, 96, 70, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+[data-theme="journal"] .trip-card,
+[data-theme="journal"] .card-panel,
+[data-theme="journal"] .info-card,
+[data-theme="journal"] .stat-card,
+[data-theme="journal"] .day-card,
+[data-theme="journal"] .expense-kpi,
+[data-theme="journal"] .modal-content {
+  border: 1.5px solid #C9B99F;
+  background-color: #FFFDF8;
+  box-shadow: 0 4px 14px rgba(44, 34, 27, 0.08);
+}
+
+[data-theme="journal"] .meta-chip,
+[data-theme="journal"] .code-pill,
+[data-theme="journal"] .debt-pill {
+  border: 1px dashed #9E8A6E;
+}
+
+[data-theme="journal"] .restaurant-map {
+  border: 1.5px solid #9E8A6E;
+}
+
+[data-theme="journal"] .restaurant-map .leaflet-tile-pane {
+  filter: sepia(0.32) contrast(0.98) saturate(0.9);
+}
+
+[data-theme="journal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-theme="journal"] select,
+[data-theme="journal"] textarea {
+  border: 1.5px solid #C9B99F;
+  background-color: #FBF7EE;
+  color: #2C221B;
+  font-family: inherit;
+}
+
+[data-theme="journal"] .btn-primary,
+[data-theme="journal"] .restaurant-filter-btn.active {
+  background-color: #B84A32;
+  color: #FFFDF8;
+}
+
+/* --------------------------------------------------------------------------
+   4. MODO NEÓN (CYBER / SYNTHWAVE)
+   -------------------------------------------------------------------------- */
+[data-theme="cyber"] {
+  color-scheme: dark;
+  --bg-canvas: #090B1A;
+  --bg-surface: #12162E;
+  --bg-surface-secondary: #1A1F3D;
+  --bg-glass: rgba(12, 15, 34, 0.9);
+  --bg-glass-strong: rgba(18, 22, 46, 0.96);
+  --text-primary: #F2F6FF;
+  --text-secondary: #98A9D6;
+  --text-tertiary: #6576A8;
+  --border-subtle: rgba(0, 229, 255, 0.32);
+  --border-strong: rgba(255, 46, 147, 0.55);
+  --accent: #00E5FF;
+  --accent-soft: rgba(0, 229, 255, 0.14);
+  --danger: #FF2E93;
+  --danger-soft: rgba(255, 46, 147, 0.18);
+  --status-current-bg: rgba(0, 245, 160, 0.16);
+  --status-current-text: #00F5A0;
+  --shadow-sm: 0 0 10px rgba(0, 229, 255, 0.12);
+  --shadow-md: 0 0 18px rgba(0, 229, 255, 0.18);
+  --shadow-lg: 0 0 28px rgba(255, 46, 147, 0.24);
+}
+
+[data-theme="cyber"] body {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 15%, rgba(255, 46, 147, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(0, 229, 255, 0.16), transparent 38%);
+}
+
+[data-theme="cyber"] .trip-card,
+[data-theme="cyber"] .card-panel,
+[data-theme="cyber"] .info-card,
+[data-theme="cyber"] .stat-card,
+[data-theme="cyber"] .day-card,
+[data-theme="cyber"] .expense-kpi,
+[data-theme="cyber"] .modal-content,
+[data-theme="cyber"] .update-banner {
+  border: 1px solid rgba(0, 229, 255, 0.36);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.1), inset 0 0 12px rgba(0, 229, 255, 0.04);
+}
+
+[data-theme="cyber"] .btn-primary,
+[data-theme="cyber"] .restaurant-filter-btn.active {
+  background-color: #00E5FF;
+  color: #090B1A;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+}
+
+[data-theme="cyber"] .restaurant-map {
+  border: 1px solid rgba(0, 229, 255, 0.45);
+}
+
+[data-theme="cyber"] .restaurant-map .leaflet-tile-pane {
+  filter: invert(94%) hue-rotate(180deg) saturate(1.25) brightness(0.88) contrast(1.05);
+}
+
+[data-theme="cyber"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-theme="cyber"] select,
+[data-theme="cyber"] textarea {
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background-color: #0D1024;
+  color: #F2F6FF;
+}
+
+[data-theme="cyber"] .progress-bar-fill {
+  background: linear-gradient(90deg, #00E5FF, #FF2E93);
+  box-shadow: 0 0 10px rgba(255, 46, 147, 0.5);
+}
