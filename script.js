@@ -21,9 +21,9 @@
       country: 'Austria · Hungría',
       startDate: '2027-01-30',
       endDate: '2027-02-07', // Cambia aquí la fecha exacta de vuelta
-      tag: 'Invierno y Cultura',
+      tag: '',
       budget: '',
-      transport: 'Vuelo + Flixbus',
+      transport: '',
       coverClass: 'cover-alpine',
       coverImage: '',
       file: './viajes/viena-budapest.html',
