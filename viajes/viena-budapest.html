@@ -76,6 +76,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .day-collapsible-tag {
@@ -180,21 +181,212 @@
       color: var(--text-secondary);
     }
 
+    /* ======================================================================
+       PESTAÑA INFORMACIÓN (GUÍA DESPLEGABLE POR DÍA Y MONUMENTO)
+       ====================================================================== */
+    .info-guide-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .info-guide-intro p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .info-guide-actions {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .info-guide-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .info-guide-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .info-day-accordion {
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .info-day-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .info-day-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .info-day-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .info-day-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .info-day-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .info-day-count {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .info-day-chevron {
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    .info-day-accordion[open] .info-day-chevron {
+      transform: rotate(180deg);
+    }
+
+    .info-day-content {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+    }
+
+    .info-monument-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-surface-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .info-monument-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .info-monument-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .info-monument-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .info-monument-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .info-monument-tip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border-left: 3px solid var(--accent);
+      font-size: 12.2px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .info-monument-tip strong {
+      color: var(--accent);
+    }
+
     /* Adaptación a temas visuales */
     [data-theme="cartoon"] .day-collapsible,
-    [data-theme="cartoon"] .ruin-bar-item {
+    [data-theme="cartoon"] .ruin-bar-item,
+    [data-theme="cartoon"] .info-guide-intro,
+    [data-theme="cartoon"] .info-day-accordion,
+    [data-theme="cartoon"] .info-monument-card,
+    [data-theme="cartoon"] .info-guide-btn {
       border: 2px solid #1E1B18;
       box-shadow: 2px 2px 0 #1E1B18;
     }
 
     [data-theme="pixel"] .day-collapsible,
-    [data-theme="pixel"] .ruin-bar-item {
+    [data-theme="pixel"] .ruin-bar-item,
+    [data-theme="pixel"] .info-guide-intro,
+    [data-theme="pixel"] .info-day-accordion,
+    [data-theme="pixel"] .info-monument-card,
+    [data-theme="pixel"] .info-guide-btn {
       border: 2px solid #F4F4F4;
       border-radius: 4px;
     }
 
     [data-theme="journal"] .day-collapsible,
-    [data-theme="journal"] .ruin-bar-item {
+    [data-theme="journal"] .ruin-bar-item,
+    [data-theme="journal"] .info-guide-intro,
+    [data-theme="journal"] .info-day-accordion,
+    [data-theme="journal"] .info-monument-card {
       border: 1px dashed #9E8A6E;
     }
   </style>
@@ -231,6 +423,7 @@
     <div class="trip-tabs-wrap">
       <div class="segmented-control" role="tablist">
         <button class="segment-btn active" data-trip-tab="itinerary" type="button">Itinerario</button>
+        <button class="segment-btn" data-trip-tab="info" type="button">Información</button>
         <button class="segment-btn" data-trip-tab="logistics" type="button">Logística</button>
         <button class="segment-btn" data-trip-tab="restaurants" type="button">Restaurantes</button>
         <button class="segment-btn" data-trip-tab="expenses" type="button">Gastos</button>
@@ -239,6 +432,9 @@
       </div>
     </div>
 
+    <!-- ====================================================================
+         PESTAÑA 1: ITINERARIO
+         ==================================================================== -->
     <section class="trip-tab-panel active" data-panel="itinerary">
       <!-- ==================== DÍA 30 ENE — VIENA ==================== -->
       <article class="day-card">
@@ -1197,6 +1393,593 @@
       </article>
     </section>
 
+    <!-- ====================================================================
+         PESTAÑA 2: INFORMACIÓN (GUÍA CULTURAL Y PRÁCTICA POR DÍA)
+         ==================================================================== -->
+    <section class="trip-tab-panel" data-panel="info">
+      <div class="info-guide-intro">
+        <p>Guía rápida con historia, arquitectura, curiosidades y detalles clave de cada monumento y lugar de vuestro itinerario. Toca un día para desplegarlo.</p>
+        <div class="info-guide-actions">
+          <button type="button" class="info-guide-btn" id="btn-info-expand-all">Abrir todos</button>
+          <button type="button" class="info-guide-btn" id="btn-info-collapse-all">Cerrar todos</button>
+        </div>
+      </div>
+
+      <!-- ==================== INFO DÍA 1 · 30 ENE (VIENA) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">30 ene · Viena (Centro histórico)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 1 · Sábado</span>
+              <span class="info-day-count">8 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Catedral de San Esteban (Stephansdom)</h3>
+              <span class="info-monument-badge">Gótico · s. XII–XVI</span>
+            </div>
+            <p class="info-monument-text">Símbolo indiscutible de Viena y sede del arzobispado. Su tejado inclinado luce 230.000 tejas vidriadas de colores que forman el águila bicéfala de los Habsburgo y los escudos de Viena y Austria. Aquí se casó Mozart en 1782 y se celebró su funeral en 1791. Su Torre Sur («Steffl») alcanza los 136 metros, mientras que la Torre Norte quedó inacabada y alberga la campana Pummerin (21 toneladas, fundida con cañones otomanos capturados en 1683).</p>
+            <div class="info-monument-tip"><strong>Fíjate en:</strong> Las dos torres desiguales de la fachada y las medidas medievales de hierro incrustadas junto a la Puerta de los Gigantes (usadas para controlar a los comerciantes de pan y telas).</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Calle Graben y Columna de la Peste (Pestsäule)</h3>
+              <span class="info-monument-badge">Bulevar · Barroco</span>
+            </div>
+            <p class="info-monument-text">«Graben» significa «foso», porque esta elegante calle peatonal sigue el trazado del antiguo foso defensivo del campamento romano de Vindobona. En su centro se alza la espectacular Columna de la Peste (1693), encargada por el emperador Leopoldo I en agradecimiento por el fin de la gran epidemia de 1679, que acabó con un tercio de la población vienesa.</p>
+            <div class="info-monument-tip"><strong>Curiosidad:</strong> Bajo las nubes barrocas doradas de la columna verás al propio emperador arrodillado rezando mientras un ángel arroja a una anciana (alegoría de la peste) al abismo.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Iglesia de San Pedro (Peterskirche)</h3>
+              <span class="info-monument-badge">Barroco · 1733</span>
+            </div>
+            <p class="info-monument-text">Escondida en una pequeña plaza junto a Graben, se levantó sobre el solar de la iglesia cristiana más antigua de Viena (s. IV). El edificio actual, diseñado por Johann Lukas von Hildebrandt e inspirado en San Pedro del Vaticano, sorprende por su planta ovalada y su interior profusamente decorado en mármol, oro y estuco.</p>
+            <div class="info-monument-tip"><strong>Fíjate en:</strong> El espectacular fresco de la cúpula de Johann Michael Rottmayr (La Coronación de la Virgen). La entrada es gratuita y muchas tardes hay breves conciertos gratuitos de órgano.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Kohlmarkt</h3>
+              <span class="info-monument-badge">Calle histórica</span>
+            </div>
+            <p class="info-monument-text">Antiguo mercado de carbón que hoy conecta Graben con la entrada principal del Palacio de Hofburg. Es el escaparate del lujo imperial vienés y alberga la histórica pastelería <strong>Demel</strong> (fundada en 1786), antigua proveedora oficial de la corte imperial donde se preparaban los dulces favoritos de la emperatriz Sisi.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Palacio de Hofburg (Michaelerplatz y Heldenplatz)</h3>
+              <span class="info-monument-badge">Palacio Imperial · s. XIII–XX</span>
+            </div>
+            <p class="info-monument-text">Residencia de invierno de la dinastía de los Habsburgo durante más de 600 años y actual sede de la Presidencia de Austria. Es casi una ciudad dentro de la ciudad: 18 alas, 19 patios y unas 2.600 estancias donde conviven estilos desde el gótico hasta el historicismo del siglo XIX. En la entrada por <strong>Michaelerplatz</strong> se pueden ver ruinas romanas al aire libre y la célebre <em>Looshaus</em> (1911), un edificio modernista sin adornos que indignó al emperador Francisco José («la casa sin cejas»).</p>
+            <div class="info-monument-tip"><strong>En Heldenplatz:</strong> La «Plaza de los Héroes» impresiona por sus dimensiones y sus estatuas ecuestres del príncipe Eugenio de Saboya y el archiduque Carlos. Desde el balcón de la Neue Burg, Hitler proclamó el Anschluss en 1938.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Ayuntamiento (Rathaus), Parlamento y Wiener Eistraum</h3>
+              <span class="info-monument-badge">Neogótico · Invierno</span>
+            </div>
+            <p class="info-monument-text">El <strong>Rathaus</strong> (1872–1883, Friedrich von Schmidt) es una obra maestra neogótica inspirada en los ayuntamientos flamencos, coronada por una torre de 98 m con la estatua de hierro del <em>Rathausmann</em>. Justo al lado, el <strong>Parlamento de Austria</strong> (Theophil Hansen) imita un templo griego clásico como homenaje a la cuna de la democracia, presidido por la fuente de Atenea. Entre enero y marzo, toda la plaza frente al Ayuntamiento se transforma en el <strong>Wiener Eistraum</strong>, un circuito de hielo de 9.500 m² con caminos iluminados entre los árboles del parque y una terraza elevada.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Helmut-Zilk-Platz (punto del Free Tour)</h3>
+              <span class="info-monument-badge">Memoria histórica</span>
+            </div>
+            <p class="info-monument-text">Situada junto a la Albertina, esta plaza ocupa el lugar de un edificio bombardeado en 1945 donde murieron cientos de personas refugiadas en el sótano. Alberga el impactante <strong>Monumento contra la Guerra y el Fascismo</strong> (Alfred Hrdlicka, 1988), que incluye la figura de bronce de un judío obligado a fregar la calle, recordando las humillaciones sufridas tras la anexión nazi.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Bermuda Dreieck y los arcos del Gürtel</h3>
+              <span class="info-monument-badge">Vida nocturna</span>
+            </div>
+            <p class="info-monument-text">El «Triángulo de las Bermudas» (junto a Schwedenplatz) recibe ese apodo desde los años 80 porque quien entra a tomar una copa suele «desaparecer» de bar en bar hasta la madrugada. Por su parte, los bares del <strong>Gürtel</strong> (Chelsea, B72, Rhiz) aprovechan los arcos de ladrillo del histórico viaducto del metro diseñado por Otto Wagner a finales del siglo XIX, hoy reconvertidos en epicentro de música indie, rock y electrónica.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 2 · 31 ENE (VIENA) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">31 ene · Viena (Schönbrunn, Belvedere y Ringstraße)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 2 · Domingo</span>
+              <span class="info-day-count">6 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Palacio y Jardines de Schönbrunn + Gloriette</h3>
+              <span class="info-monument-badge">Patrimonio UNESCO · Rococó</span>
+            </div>
+            <p class="info-monument-text">Conocido como el «Versalles vienés», fue la residencia de verano de los Habsburgo y cuenta con 1.441 habitaciones. Bajo la emperatriz María Teresa adquirió su característico tono «amarillo Schönbrunn». Aquí vivió gran parte de su vida el emperador Francisco José junto a Sisi, y en su Salón de los Espejos un niño prodigio de 6 años llamado Mozart dio un concierto para la familia imperial. Al fondo del eje de jardines geométricos y la Fuente de Neptuno corona la colina la <strong>Gloriette</strong> (1775), un pabellón neoclásico levantado para conmemorar las victorias austriacas.</p>
+            <div class="info-monument-tip"><strong>Dato clave:</strong> En invierno las fuentes permanecen apagadas/cubiertas para evitar heladas, pero subir andando hasta la Gloriette es totalmente gratis y ofrece la panorámica más icónica de Viena.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Iglesia de San Carlos Borromeo (Karlskirche)</h3>
+              <span class="info-monument-badge">Barroco · 1737</span>
+            </div>
+            <p class="info-monument-text">Obra cumbre del barroco vienés (Johann Bernhard Fischer von Erlach), prometida por el emperador Carlos VI en 1713 durante la última gran epidemia de peste en la ciudad y dedicada a San Carlos Borromeo, patrón contra las pestes. Fusiona estilos de forma única: un pórtico de templo griego, una inmensa cúpula ovalada verde de 72 m y dos columnas monumentales con relieves en espiral inspiradas en la Columna de Trajano de Roma.</p>
+            <div class="info-monument-tip"><strong>Foto perfecta:</strong> Acércate al estanque frontal de Karlsplatz; si no hay viento ni hielo, refleja simétricamente toda la fachada y la cúpula.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Schwarzenbergplatz</h3>
+              <span class="info-monument-badge">Plaza monumental</span>
+            </div>
+            <p class="info-monument-text">Plaza de paso hacia Belvedere dominada por dos grandes hitos: la fuente <em>Hochstrahlbrunnen</em> (inaugurada en 1873 para celebrar la llegada del agua pura de los Alpes a Viena) y el colosal <strong>Monumento a los Héroes del Ejército Rojo</strong> (1945), que conmemora a los 17.000 soldados soviéticos caídos en la liberación de Viena y cuyo mantenimiento está garantizado por el tratado estatal austriaco de 1955.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Palacio Belvedere (Alto y Bajo)</h3>
+              <span class="info-monument-badge">Barroco · Museo de Klimt</span>
+            </div>
+            <p class="info-monument-text">Conjunto de dos palacios barrocos construidos a principios del siglo XVIII por Johann Lukas von Hildebrandt como residencia de verano del príncipe Eugenio de Saboya, gran estratega militar frente al Imperio Otomano. Ambos edificios están unidos por espectaculares jardines franceses escalonados con esfinges y estanques. El <strong>Alto Belvedere</strong> alberga la mayor colección mundial de Gustav Klimt, con su obra maestra <em>El Beso</em> (1907–1908), además de cuadros de Egon Schiele y Oskar Kokoschka.</p>
+            <div class="info-monument-tip"><strong>Dato histórico:</strong> En la Sala de Mármol del Alto Belvedere se firmó el 15 de mayo de 1955 el Tratado de Estado que devolvió la independencia y la neutralidad a Austria tras la Segunda Guerra Mundial.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Ringstraße, Ópera Estatal (Staatsoper) y Albertina</h3>
+              <span class="info-monument-badge">Bulevar Imperial · 1869</span>
+            </div>
+            <p class="info-monument-text">La <strong>Ringstraße</strong> es un bulevar circular de 5,3 km construido a partir de 1857 tras demoler las viejas murallas medievales de Viena; concentra los grandes edificios representativos del Imperio. Su primera gran inauguración fue la <strong>Ópera Estatal</strong> (1869, estilo neorrenacentista), hoy uno de los templos líricos más importantes del planeta (con casi 300 funciones al año y producciones distintas cada noche). Justo al lado, la terraza elevada del Palacio <strong>Albertina</strong> (donde se expone la colección de grabados y arte moderno) es el mirador clásico gratuito sobre la Ópera iluminada.</p>
+            <div class="info-monument-tip"><strong>Curiosidad de la Ópera:</strong> El edificio recibió críticas tan feroces al inaugurarse que uno de sus arquitectos, Eduard van der Nüll, se suicidó antes del estreno y el otro, August Sicard von Sicardsburg, murió de un infarto semanas después.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">MuseumsQuartier (MQ)</h3>
+              <span class="info-monument-badge">Complejo cultural</span>
+            </div>
+            <p class="info-monument-text">Antiguas caballerizas imperiales barrocas del siglo XVIII reconvertidas en 2001 en uno de los mayores distritos culturales del mundo (60.000 m²). En sus patios conviven fachadas barrocas con cubos minimalistas modernos que albergan el Museo Leopold (mayor colección de Egon Schiele) y el mumok (arte moderno). Es el gran salón público al aire libre de los jóvenes vieneses.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 3 · 1 FEB (BRATISLAVA) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">1 feb · Excursión a Bratislava</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 3 · Lunes</span>
+              <span class="info-day-count">7 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Castillo de Bratislava (Bratislavský hrad)</h3>
+              <span class="info-monument-badge">Fortaleza · s. IX–XX</span>
+            </div>
+            <p class="info-monument-text">Alzado en una colina a 85 m sobre el Danubio, su planta rectangular con cuatro torres esquineras hace que los locales lo apoden «la mesa puesta boca abajo». Fue residencia de los reyes de Hungría durante más de dos siglos (cuando Bratislava, entonces Pressburg/Pozsony, era la capital del Reino de Hungría tras la ocupación otomana de Buda). Un gran incendio en 1811 lo dejó en ruinas durante casi 150 años hasta su reconstrucción en los años 50–60.</p>
+            <div class="info-monument-tip"><strong>Panorámica única:</strong> En días despejados, desde sus murallas gratuitas se ven tres países a la vez: Eslovaquia, Austria y Hungría.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Catedral de San Martín y calle Kapitulská</h3>
+              <span class="info-monument-badge">Gótico · Coronaciones</span>
+            </div>
+            <p class="info-monument-text">Principal iglesia gótica de Bratislava (s. XIV–XV). Entre 1563 y 1830 fue escenario de la coronación de 11 reyes de Hungría y 8 reinas consortes, incluida María Teresa de Austria. En memoria de aquel esplendor, la punta de su torre de 85 m está rematada por una réplica dorada de 300 kg de la Corona de San Esteban. Justo al lado discurre <strong>Kapitulská</strong>, una de las calles empedradas más antiguas y tranquilas de la ciudad, con fachadas medievales y barrocas.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Puerta de San Miguel (Michalská brána)</h3>
+              <span class="info-monument-badge">Torre medieval · s. XIV</span>
+            </div>
+            <p class="info-monument-text">Es la única de las cuatro puertas de la muralla medieval de Bratislava que ha llegado hasta hoy (original de hacia 1300, con cúpula barroca de cobre añadida en 1758 y rematada por el arcángel San Miguel matando al dragón). Con sus 51 metros de altura, marca el acceso histórico a Staré Mesto.</p>
+            <div class="info-monument-tip"><strong>Mira al suelo al cruzarla:</strong> Bajo el arco está la placa de bronce del «Kilómetro Cero», con la distancia exacta en línea recta desde Bratislava hasta 29 capitales del mundo.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Plaza Principal, Fuente de Maximiliano y Palacio Primacial</h3>
+              <span class="info-monument-badge">Casco Antiguo</span>
+            </div>
+            <p class="info-monument-text"><strong>Hlavné námestie</strong> es el salón medieval de Bratislava, rodeado de casas burguesas y el Antiguo Ayuntamiento (hoy museo). En el centro preside la <strong>Fuente de Maximiliano</strong> (1572), la más antigua de la ciudad, construida tras un gran incendio para abastecer de agua. A un paso, el elegante <strong>Palacio Primacial</strong> (rosa neoclásico, 1781) fue el lugar donde Francia y Austria firmaron la Paz de Presburgo en 1805, tras la victoria de Napoleón en Austerlitz.</p>
+            <div class="info-monument-tip"><strong>Curiosidad:</strong> En la fachada de la torre del Antiguo Ayuntamiento sigue incrustada una bola de cañón disparada por las tropas napoleónicas en 1809.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Estatuas de bronce: Čumil y Schöne Náci</h3>
+              <span class="info-monument-badge">Arte urbano · Iconos</span>
+            </div>
+            <p class="info-monument-text">Instaladas en 1997 para dar vida y humor al casco histórico tras la época comunista. <strong>Čumil</strong> («el mirón» o «el observador», obra de Viktor Hulík) representa a un obrero sonriente asomándose desde una alcantarilla; tuvo que colocarse una señal de tráfico de «Man at Work» junto a él porque varios coches le golpearon la cabeza. <strong>Schöne Náci</strong> rinde homenaje a Ignác Lamár (1897–1967), un entrañable vecino real que paseaba cada día vestido de frac y sombrero de copa saludando amablemente a todos los transeúntes.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Iglesia Azul (Iglesia de Santa Isabel / Modrý kostolík)</h3>
+              <span class="info-monument-badge">Modernismo · 1913</span>
+            </div>
+            <p class="info-monument-text">Obra maestra del modernismo húngaro (Secesión) diseñada por el célebre arquitecto Ödön Lechner entre 1908 y 1913, dedicada a Santa Isabel de Hungría (nacida en el Castillo de Bratislava en 1207). Tanto su fachada ondulante como su tejado de cerámica vidriada, sus bancos y gran parte del interior están teñidos de tonos azul pastel y blanco, lo que le da aspecto de pastel de cuento de hadas.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Puente Most SNP, Mirador UFO y Parque Sad Janka Kráľa</h3>
+              <span class="info-monument-badge">Arquitectura s. XX · Mirador</span>
+            </div>
+            <p class="info-monument-text">Inaugurado en 1972 en memoria del Levantamiento Nacional Eslovaco (SNP), es uno de los puentes atirantados asimétricos más largos del mundo con un solo pilón y sin pilares en el agua (aunque su construcción arrasó parte del antiguo barrio judío). En lo alto de su pilón inclinado, a 95 metros, cuelga la plataforma futurista <strong>UFO</strong> con restaurante y mirador 360°. Al cruzarlo hacia la orilla sur llegáis a <strong>Sad Janka Kráľa</strong> (1774–1776), uno de los parques públicos más antiguos de Europa Central y el mejor mirador gratuito del Castillo iluminado.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 4 · 2 FEB (VIENA) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">2 feb · Viena (Hundertwasser, Prater y despedida)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 4 · Martes</span>
+              <span class="info-day-count">6 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Hundertwasserhaus y Hundertwasser Village</h3>
+              <span class="info-monument-badge">Arquitectura orgánica · 1986</span>
+            </div>
+            <p class="info-monument-text">Bloque de viviendas municipales proyectado entre 1983 y 1986 por el excéntrico artista y ecologista Friedensreich Hundertwasser, quien proclamaba que «la línea recta es atea e inmoral». El edificio combina colores vibrantes, mosaicos de cerámica, suelos ondulados, ventanas desiguales y más de 200 árboles y arbustos que crecen desde terrazas y balcones («árboles inquilinos»). Como es un edificio habitado no se puede entrar, pero justo enfrente el <strong>Hundertwasser Village</strong> (antiguo taller de neumáticos reconvertido) permite visitar gratis un patio interior con la misma estética surrealista.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Parque Prater, Noria Gigante (Riesenrad) y Campus WU</h3>
+              <span class="info-monument-badge">Parque histórico · Futuro</span>
+            </div>
+            <p class="info-monument-text">El <strong>Prater</strong> fue coto de caza imperial hasta que José II lo abrió al público en 1766. Su entrada aloja el Wurstelprater, uno de los parques de atracciones más antiguos del mundo, presidido por la <strong>Riesenrad</strong> (1897, 65 m de altura), célebre por sus 15 vagones rojos de madera y por la mítica escena de la película <em>El Tercer Hombre</em> (1949). A pocos pasos, el contraste es total en el <strong>Campus WU Wien</strong> (Universidad de Economía, 2013), un museo al aire libre de arquitectura contemporánea encabezado por el edificio futurista Library &amp; Learning Center de Zaha Hadid.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Naschmarkt y Pabellón de la Secesión</h3>
+              <span class="info-monument-badge">Mercado · Art Nouveau</span>
+            </div>
+            <p class="info-monument-text">El <strong>Naschmarkt</strong> es el mercado más emblemático de Viena (orígenes en el s. XVI, más de 120 puestos hoy), famoso por mezclar gastronomía austriaca con especias, falafel, quesos y sabores de Oriente Medio y los Balcanes. Justo en su extremo oriental destaca el <strong>Pabellón de la Secesión</strong> (1898, Joseph Maria Olbrich), manifiesto arquitectónico del modernismo vienés liderado por Gustav Klimt. Su cúpula esférica de 3.000 hojas de laurel doradas se ganó el apodo cariñoso de «la col dorada».</p>
+            <div class="info-monument-tip"><strong>Fíjate en la entrada de la Secesión:</strong> Sobre la puerta se lee el lema en letras doradas: <em>«A cada época su arte, al arte su libertad»</em>. En su interior se conserva el famoso <em>Friso de Beethoven</em> de Klimt.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Biblioteca Nacional de Austria (Prunksaal)</h3>
+              <span class="info-monument-badge">Barroco · 1726</span>
+            </div>
+            <p class="info-monument-text">Considerada una de las bibliotecas barrocas más bellas del planeta, la Sala Imperial (<em>Prunksaal</em>) fue construida por Fischer von Erlach para el emperador Carlos VI dentro del conjunto del Hofburg. Mide casi 80 metros de largo y 20 de alto, con frescos ilusionistas en su cúpula ovalada, estanterías de madera tallada, estatuas de mármol, cuatro globos terráqueos venecianos gigantes y unos 200.000 libros históricos impresos entre 1501 y 1850.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Barrio de Spittelberg y Mariahilfer Straße</h3>
+              <span class="info-monument-badge">Biedermeier · Comercio</span>
+            </div>
+            <p class="info-monument-text">Justo detrás del MuseumsQuartier, <strong>Spittelberg</strong> conserva un entramado peatonal de callejuelas empedradas y casitas de estilo Biedermeier (s. XVIII–XIX). Curiosamente, en el siglo XVIII fue un barrio marginal lleno de tabernas y burdeles, y hoy es uno de los rincones más bohemios y encantadores de Viena, repleto de talleres artesanales y tabernas tradicionales (<em>Beisln</em>). Desemboca en <strong>Mariahilfer Straße</strong>, la gran arteria comercial vienesa.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Azotea del IKEA Wien Westbahnhof</h3>
+              <span class="info-monument-badge">Arquitectura verde · Mirador</span>
+            </div>
+            <p class="info-monument-text">Inaugurado en 2021, este edificio modular sin plazas de aparcamiento se ha convertido en referente europeo de arquitectura urbana sostenible: su fachada en cuadrícula aloja 160 árboles y arbustos que refrescan el microclima del entorno. Su azotea ajardinada es de acceso público gratuito (no hace falta comprar nada) y regala una vista panorámica de 360° sobre Viena al atardecer.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 5 · 3 FEB (BUDAPEST) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">3 feb · Budapest (Llegada y Pest monumental)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 5 · Miércoles</span>
+              <span class="info-day-count">6 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Basílica de San Esteban (Szent István-bazilika)</h3>
+              <span class="info-monument-badge">Neoclásico · 1905</span>
+            </div>
+            <p class="info-monument-text">La iglesia más grande de Budapest, dedicada al primer rey cristiano de Hungría, San Esteban. Tardó más de 50 años en completarse (su cúpula se derrumbó en 1868 durante las obras). Su altura exacta es de <strong>96 metros</strong>, idéntica a la del Parlamento: ambos simbolizan el equilibrio entre poder religioso y civil y conmemoran el año 896 (llegada de los magiares). En una capilla interior se conserva la reliquia más venerada del país: la mano derecha momificada del rey (<em>Szent Jobb</em>).</p>
+            <div class="info-monument-tip"><strong>Dato curioso:</strong> Por normativa histórica en el centro de Budapest ningún edificio ha podido superar durante décadas los 96 metros de la Basílica y el Parlamento.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Plaza de la Libertad (Szabadság tér)</h3>
+              <span class="info-monument-badge">Historia del s. XX</span>
+            </div>
+            <p class="info-monument-text">Rodeada de edificios señoriales (el Banco Nacional de Hungría, la antigua Bolsa y la Embajada de EE. UU.), es una de las plazas con mayor carga política de Budapest. En su extremo norte sigue en pie el último gran monumento soviético de la ciudad (dedicado a los soldados del Ejército Rojo caídos en 1945) junto a una estatua de Ronald Reagan. En el extremo sur está el polémico <strong>Memorial a las Víctimas de la Ocupación Alemana</strong> (2014).</p>
+            <div class="info-monument-tip"><strong>Fíjate frente al memorial sur:</strong> Los ciudadanos de Budapest instalaron un «contramemorial vivo» con fotos, maletas, velas y piedras para recordar la colaboración del propio Estado húngaro en las deportaciones de 1944.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Parlamento de Hungría y Plaza Kossuth Lajos</h3>
+              <span class="info-monument-badge">Neogótico · 1904</span>
+            </div>
+            <p class="info-monument-text">El edificio más fotografiado de Hungría y uno de los parlamentos más grandes del mundo. Diseñado por Imre Steindl (inspirado en Westminster), mide 268 m de largo, alcanza los 96 m en su cúpula central, tiene 691 estancias y empleó 40 millones de ladrillos y 40 kg de oro en su decoración. Su fachada hacia el Danubio es completamente simétrica porque se diseñó para un sistema bicameral. Al caer la noche, sus cientos de focos dorados lo convierten en un espectáculo único.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Zapatos en el Danubio (Cipők a Duna-parton)</h3>
+              <span class="info-monument-badge">Memorial · 2005</span>
+            </div>
+            <p class="info-monument-text">Obra del escultor Gyula Pauer y el cineasta Can Togay, consiste en 60 pares de zapatos de hierro fundido de estilo de los años 40 (de hombre, mujer y niño) alineados al borde del muelle. Homenajea a los miles de judíos de Budapest que, durante el invierno de 1944–1945, fueron alineados a orillas del río por las milicias fascistas de la Cruz Flechada, obligados a descalzarse —porque el calzado era un bien valioso en guerra— y fusilados para que la corriente arrastrara los cuerpos.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Puente de las Cadenas (Széchenyi Lánchíd)</h3>
+              <span class="info-monument-badge">Ingeniería · 1849</span>
+            </div>
+            <p class="info-monument-text">Impulsado por el conde István Széchenyi, fue el primer puente permanente que unió las ciudades de Buda y Pest sobre el Danubio, paso decisivo para su unificación oficial en 1873. Dinamitado por las tropas alemanas en retirada en enero de 1945, fue reconstruido fielmente e inaugurado de nuevo en 1949, justo en su centenario.</p>
+            <div class="info-monument-tip"><strong>Leyenda urbana:</strong> Se cuenta que el escultor de los cuatro leones de piedra que custodian las entradas olvidó tallarles la lengua y, avergonzado, se tiró al Danubio. Es falso: los leones sí tienen lengua, pero quedan muy altos y no se aprecian desde el suelo.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Pasaje Gozsdu Udvar</h3>
+              <span class="info-monument-badge">Patios · Ocio</span>
+            </div>
+            <p class="info-monument-text">Complejo de seis edificios y siete patios interiores interconectados construidos en 1901 por el legado del abogado y filántropo Manó Gozsdu. Durante la Segunda Guerra Mundial quedó integrado en el gueto de Budapest. Restaurado por completo, hoy es un vibrante corredor peatonal iluminado con guirnaldas lleno de restaurantes, bares y mercados de fin de semana a dos minutos de vuestro apartamento.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 6 · 4 FEB (BUDAPEST) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">4 feb · Budapest (Mercado Central, Buda y Morrison's 2)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 6 · Jueves</span>
+              <span class="info-day-count">7 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Gran Mercado Central (Nagy Vásárcsarnok)</h3>
+              <span class="info-monument-badge">Neogótico · 1897</span>
+            </div>
+            <p class="info-monument-text">El mayor y más antiguo mercado cubierto de Budapest (10.000 m²), diseñado por Samu Pecz con estructura de hierro forjado y un llamativo tejado de tejas multicolores de la famosa fábrica húngara de cerámica <strong>Zsolnay</strong>. En la planta baja se concentran puestos de pimentón húngaro (<em>paprika</em> dulce y picante), salami Pick, vino dulce de Tokaj y frutas; en la galería superior, artesanía y bares de comida caliente tradicional.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Puente de la Libertad y Balneario Gellért (exterior)</h3>
+              <span class="info-monument-badge">Art Nouveau · 1896</span>
+            </div>
+            <p class="info-monument-text">El <strong>Puente de la Libertad</strong> (Szabadság híd), pintado de verde pálido, es el puente más corto y coqueto del centro de Budapest; se inauguró en 1896 por el emperador Francisco José y sus cuatro mástiles están coronados por esculturas del mítico pájaro <em>Turul</em> de la mitología magiar. Nada más cruzar a Buda aparece la monumental fachada modernista del <strong>Hotel y Balneario Gellért</strong> (1918), actualmente cerrado por una gran restauración hasta 2028, pero imprescindible por fuera.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Colina Gellért, Estatua de la Libertad y Citadella</h3>
+              <span class="info-monument-badge">Mirador · 235 m</span>
+            </div>
+            <p class="info-monument-text">Colina de roca dolomítica que recibe su nombre de San Gerardo (Gellért), obispo que evangelizó Hungría y fue arrojado desde aquí al Danubio en 1046 dentro de un barril con clavos durante una revuelta pagana. En su cumbre se levanta la <strong>Citadella</strong>, fortaleza construida en 1854 por los Habsburgo para vigilar a la población tras la revolución de 1848 (recién reabierta en 2026 con nuevos paseos panorámicos sobre sus murallas), y la <strong>Estatua de la Libertad</strong> (1947), figura femenina de bronce de 14 m que sostiene una hoja de palma visible desde casi toda la ciudad.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Várkert Bazár y Palacio Real (Castillo de Buda)</h3>
+              <span class="info-monument-badge">Patrimonio UNESCO</span>
+            </div>
+            <p class="info-monument-text">A los pies de la colina, el <strong>Bazar del Jardín del Castillo</strong> (Várkert Bazár, 1875–1883, Miklós Ybl) combina arcadas neorrenacentistas, jardines y escaleras mecánicas gratuitas para subir al castillo. Arriba se despliega el gigantesco <strong>Palacio Real</strong>, residencia histórica de los reyes húngaros desde el siglo XIII, arrasado en el asedio de 1945 y reconstruido en estilo neobarroco; hoy aloja la Galería Nacional Húngara, la Biblioteca Nacional y el Museo de Historia de Budapest.</p>
+            <div class="info-monument-tip"><strong>No te pierdas en el patio:</strong> La Fuente del Rey Matías (escena de caza en bronce que narra el romance del rey con la joven Ilonka) y la gran estatua del águila Turul mirando hacia Pest.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Iglesia de Matías (Mátyás-templom)</h3>
+              <span class="info-monument-badge">Neogótico · s. XIII–XIX</span>
+            </div>
+            <p class="info-monument-text">Oficialmente Iglesia de Nuestra Señora, toma su nombre popular del rey Matías Corvino, que ordenó construir su torre sur y celebró aquí sus dos bodas. Durante los 145 años de ocupación otomana (1541–1686) fue la mezquita principal de Buda. En 1867 acogió la coronación de Francisco José y la emperatriz Sisi como reyes de Hungría, y a finales del siglo XIX Frigyes Schulek le dio su espectacular aspecto neogótico actual con tejados geométricos de cerámica Zsolnay.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Bastión de los Pescadores (Halászbástya)</h3>
+              <span class="info-monument-badge">Neorrománico · 1902</span>
+            </div>
+            <p class="info-monument-text">Aunque parece una fortaleza medieval de cuento, nunca tuvo función defensiva: fue diseñado por Frigyes Schulek entre 1895 y 1902 como terraza mirador conmemorativa sobre el antiguo tramo de muralla que, en la Edad Media, defendía el gremio de pescadores. Sus <strong>siete torres cónicas blancas</strong> representan a las siete tribus magiares que fundaron Hungría en el año 896. En el centro de la plaza se erige la estatua ecuestre de bronce de San Esteban.</p>
+            <div class="info-monument-tip"><strong>El mejor encuadre:</strong> Busca los arcos de piedra mirando hacia el Danubio al atardecer; enmarcan el Parlamento iluminado como una postal perfecta.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Morrison's 2</h3>
+              <span class="info-monument-badge">Ocio nocturno · Jueves</span>
+            </div>
+            <p class="info-monument-text">Institución de la noche universitaria y Erasmus de Budapest situada cerca de Nyugati. Ocupa un edificio completo laberíntico con 7 salas musicales simultáneas (comercial, reggaetón, techno, rock, retro y karaoke), 10 barras, futbolín, beer pong y jardín climatizado. Su noche estrella es el <em>Crazy Thursday</em> de barra libre para grupos.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 7 · 5 FEB (BUDAPEST) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">5 feb · Budapest (Városliget, Széchenyi y Ruin Bars)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 7 · Viernes</span>
+              <span class="info-day-count">5 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Avenida Andrássy y Metro M1 (Línea del Milenio)</h3>
+              <span class="info-monument-badge">Patrimonio UNESCO · 1896</span>
+            </div>
+            <p class="info-monument-text"><strong>Andrássy út</strong> (2,3 km) es el gran bulevar señorial de Budapest, trazado a finales del siglo XIX al estilo de los Campos Elíseos y bordeado de palacetes neorrenacentistas y la Ópera Estatal de Hungría. Justo bajo su asfalto circula la línea amarilla <strong>M1</strong>, inaugurada en 1896: es el <strong>primer metro de la Europa continental</strong> (y el segundo más antiguo del mundo, solo por detrás del de Londres). Sus estaciones conservan azulejos blancos originales, columnas de hierro forjado y vagones amarillos de perfil bajo.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Plaza de los Héroes (Hősök tere)</h3>
+              <span class="info-monument-badge">Monumento del Milenio</span>
+            </div>
+            <p class="info-monument-text">Diseñada para celebrar los 1.000 años de la llegada de los magiares (1896), remata la Avenida Andrássy y abre paso al Parque Városliget. En el centro se eleva la columna de 36 metros coronada por el arcángel Gabriel sosteniendo la Corona de San Esteban y la doble cruz apostólica; a sus pies cabalgan los siete jefes tribales liderados por Árpád. Dos columnatas semicirculares muestran 14 estatuas de reyes y héroes nacionales. A ambos lados la escoltan el Museo de Bellas Artes y el Palacio de Arte (Műcsarnok).</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Parque Városliget, Castillo de Vajdahunyad y Pista de Hielo</h3>
+              <span class="info-monument-badge">Parque · Cuento de hadas</span>
+            </div>
+            <p class="info-monument-text">Uno de los primeros parques públicos del mundo. En su isla interior se alza el <strong>Castillo de Vajdahunyad</strong>, ideado inicialmente en madera y cartón para la Exposición del Milenio de 1896 como muestrario de la arquitectura húngara (integra fachadas románicas, góticas, renacentistas y barrocas inspiradas en 21 edificios reales del país, como el castillo transilvano de Corvin); gustó tanto que se reconstruyó en piedra. Justo enfrente está <strong>Városligeti Műjégpálya</strong> (inaugurada en 1870), una de las pistas de patinaje sobre hielo al aire libre más grandes y antiguas de Europa.</p>
+            <div class="info-monument-tip"><strong>En el patio del castillo:</strong> Busca la inquietante estatua encapuchada de <em>Anonymus</em> (el cronista anónimo medieval); la tradición dice que frotar su pluma de bronce trae inspiración y suerte en los estudios.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Balneario Széchenyi (Széchenyi Gyógyfürdő)</h3>
+              <span class="info-monument-badge">Termas · 1913</span>
+            </div>
+            <p class="info-monument-text">Uno de los complejos termales medicinales más grandes de Europa, alojado en un palacio amarillo neobarroco de 1913. Sus 18 piscinas (15 interiores y 3 grandes exteriores) y sus saunas se alimentan de dos manantiales termales subterráneos a más de 1.200 metros de profundidad, con aguas ricas en calcio, magnesio, bicarbonato y sulfatos. En invierno, bañarse a 38 °C al aire libre rodeados de densas nubes de vapor —mientras algunos veteranos juegan al ajedrez sobre tableros flotantes— es una de las experiencias más icónicas de Europa.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Ruin Bars del Distrito VII (Szimpla Kert y compañía)</h3>
+              <span class="info-monument-badge">Cultura local · Romkocsma</span>
+            </div>
+            <p class="info-monument-text">Los <em>romkocsma</em> («bares en ruinas») surgieron a principios de los 2000 cuando un grupo de jóvenes creativos empezó a ocupar edificios deteriorados y abandonados del antiguo Barrio Judío (Erzsébetváros) que esperaban demolición, amueblándolos con piezas recicladas, bañeras cortadas, bicicletas colgantes y murales. <strong>Szimpla Kert</strong> (ubicado en una antigua fábrica de estufas en Kazinczy u. 14 desde 2004) inauguró un movimiento cultural único que hoy convive con espacios como Csendes, Füge Udvar, Doboz o el macrocomplejo Instant-Fogas.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 8 · 6 FEB (BUDAPEST) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">6 feb · Budapest (Parlamento, Tranvía 2 y despedida)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 8 · Sábado</span>
+              <span class="info-day-count">5 lugares</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Interior del Parlamento de Hungría</h3>
+              <span class="info-monument-badge">Visita guiada · 45 min</span>
+            </div>
+            <p class="info-monument-text">El recorrido oficial atraviesa tres joyas impresionantes: la <strong>Gran Escalera Principal</strong> (96 escalones, alfombra roja, columnas de granito sueco y techos dorados), la <strong>Sala de la Cúpula</strong> —donde se custodia bajo guardia ceremonial la <strong>Santa Corona de San Esteban</strong> (famosa por su cruz superior torcida), el cetro, el orbe y la espada— y la <strong>Antigua Cámara Alta</strong>, con sus gradas de madera de roble y escudos nobiliarios.</p>
+            <div class="info-monument-tip"><strong>Detalle curioso y aviso:</strong> Fuera de la Cámara Alta verás repisas de bronce numeradas junto a las ventanas: eran «reposapuros» para que los senadores dejaran su cigarro encendido al entrar a votar. Recuerda que <strong>no se permiten fotos</strong> dentro de la Sala de la Cúpula y hay que llevar DNI/pasaporte + carné universitario físicos.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Tranvía 2 (ruta panorámica del Danubio)</h3>
+              <span class="info-monument-badge">Recorrido icónico</span>
+            </div>
+            <p class="info-monument-text">Seleccionado habitualmente entre los trayectos de tranvía más bonitos del mundo. Sus característicos vagones amarillos circulan pegados al muelle de Pest desde el Parlamento hasta el Mercado Central, enlazando vistas ininterrumpidas del Castillo de Buda, la Iglesia de Matías, el Bastión de los Pescadores, el Puente de las Cadenas y la Colina Gellért por el coste de un billete urbano normal.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Vigadó tér, Vörösmarty tér y Váci utca</h3>
+              <span class="info-monument-badge">Centro de Pest</span>
+            </div>
+            <p class="info-monument-text">En <strong>Vigadó tér</strong> se alza la sala de conciertos Vigadó (1865, estilo romántico con motivos orientales), donde actuaron Liszt, Brahms y Debussy; sentada en la barandilla del tranvía está la pequeña estatua de bronce de la <strong>Princesita (Kiskirálylány)</strong> (tocarle las rodillas trae suerte). A dos minutos, <strong>Vörösmarty tér</strong> alberga la legendaria pastelería <em>Café Gerbeaud</em> (1858) y da inicio a <strong>Váci utca</strong>, la arteria peatonal comercial más histórica de Pest desde el siglo XVIII.</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Gran Sinagoga de la calle Dohány y Barrio Judío</h3>
+              <span class="info-monument-badge">Neomorisco · 1859</span>
+            </div>
+            <p class="info-monument-text">Construida entre 1854 y 1859 por el arquitecto vienés Ludwig Förster en estilo neomorisco (inspirado en la Alhambra y el arte islámico norteafricano), es la <strong>sinagoga más grande de Europa</strong> (con capacidad para casi 3.000 fieles) y la segunda del mundo. Su recinto incluye el Parque Memorial Raoul Wallenberg con el sauce llorón metálico del <em>Árbol de la Vida</em> (en cuyas hojas figuran nombres de víctimas del Holocausto). Las calles adyacentes del Distrito VII (Kazinczy, Király, Klauzál) forman una galería al aire libre de grandes murales urbanos.</p>
+            <div class="info-monument-tip"><strong>Recuerda:</strong> Los sábados permanece cerrada por Shabat, así que se admira su espectacular fachada de ladrillo bicolor y torres acebolladas desde fuera.</div>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Batthyány tér y Crucero nocturno por el Danubio</h3>
+              <span class="info-monument-badge">Mejor vista nocturna</span>
+            </div>
+            <p class="info-monument-text"><strong>Batthyány tér</strong>, en la orilla de Buda, se encuentra exactamente frente al eje central del Parlamento, ofreciendo la vista frontal más simétrica y despejada del edificio reflejado en el Danubio (además de una elegante iglesia barroca de Santa Ana en la propia plaza). Si optáis por el <strong>crucero nocturno de 1 hora</strong>, navegaréis bajo los puentes iluminados contemplando desde el agua las dos orillas declaradas Patrimonio de la Humanidad por la UNESCO.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ==================== INFO DÍA 9 · 7 FEB (REGRESO) ==================== -->
+      <details class="info-day-accordion">
+        <summary class="info-day-summary">
+          <div class="info-day-heading">
+            <h2 class="info-day-title">7 feb · Regreso a Madrid (Aeropuerto)</h2>
+            <div class="info-day-meta tabular">
+              <span>Día 9 · Domingo</span>
+              <span class="info-day-count">2 datos clave</span>
+            </div>
+          </div>
+          <svg class="info-day-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="info-day-content">
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Bus exprés 100E (Deák Ferenc tér → Aeropuerto)</h3>
+              <span class="info-monument-badge">Traslado directo</span>
+            </div>
+            <p class="info-monument-text">Línea directa sin paradas intermedias desde la cabecera en Deák Ferenc tér (a 3 minutos de vuestro apartamento) hasta la puerta de la Terminal 2 en 35–45 minutos. <strong>No entra en los abonos urbanos normales</strong>: requiere un billete específico (se puede comprar en la app <em>BudapestGO</em>, en las máquinas moradas o pagando directamente con tarjeta contactless al subir).</p>
+          </div>
+
+          <div class="info-monument-card">
+            <div class="info-monument-top">
+              <h3 class="info-monument-name">Aeropuerto Internacional Ferenc Liszt (Terminal 2)</h3>
+              <span class="info-monument-badge">Vuelo W62371 · 14:00</span>
+            </div>
+            <p class="info-monument-text">Lleva el nombre del célebre compositor húngaro Franz Liszt. Todos los vuelos comerciales salen hoy de la Terminal 2 (dividida en 2A para espacio Schengen —como Madrid— y 2B para no Schengen, conectadas por la zona comercial SkyCourt). Conviene llegar unas 2 horas antes (hacia las 11:45–12:00) y tener a mano la tarjeta de embarque de Wizz Air y el DNI/pasaporte físico.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ====================================================================
+         PESTAÑA 3: LOGÍSTICA
+         ==================================================================== -->
     <section class="trip-tab-panel" data-panel="logistics">
       <div class="info-grid">
         <div class="info-card">
@@ -1229,6 +2012,9 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         PESTAÑA 4: RESTAURANTES
+         ==================================================================== -->
     <section class="trip-tab-panel" data-panel="restaurants">
       <div class="card-panel" style="margin-bottom:16px;">
         <div class="restaurant-map-header">
@@ -1274,6 +2060,9 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         PESTAÑA 5: GASTOS
+         ==================================================================== -->
     <section class="trip-tab-panel" data-panel="expenses">
       <div class="expense-summary-grid tabular">
         <div class="expense-kpi">
@@ -1362,6 +2151,9 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         PESTAÑA 6: EQUIPAJE
+         ==================================================================== -->
     <section class="trip-tab-panel" data-panel="packing">
       <div class="card-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1377,6 +2169,9 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         PESTAÑA 7: NOTAS
+         ==================================================================== -->
     <section class="trip-tab-panel" data-panel="notes">
       <div class="card-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1390,5 +2185,23 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../assets/trip-template.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var expandBtn = document.getElementById('btn-info-expand-all');
+      var collapseBtn = document.getElementById('btn-info-collapse-all');
+      var accordions = document.querySelectorAll('.info-day-accordion');
+
+      if (expandBtn) {
+        expandBtn.addEventListener('click', function () {
+          accordions.forEach(function (el) { el.open = true; });
+        });
+      }
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          accordions.forEach(function (el) { el.open = false; });
+        });
+      }
+    });
+  </script>
 </body>
 </html>
