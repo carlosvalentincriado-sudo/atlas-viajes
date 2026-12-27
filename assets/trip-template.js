@@ -81,6 +81,32 @@
       });
     });
 
+    // 1.5 Selector de alternativas por día (ej. Día 30: Opción A / Opción B)
+    tripState.dayAlternatives = tripState.dayAlternatives || {};
+    document.querySelectorAll('.day-alt-switcher[data-alt-group]').forEach((switcher) => {
+      const group = switcher.dataset.altGroup;
+      const buttons = switcher.querySelectorAll('[data-alt-target]');
+      const panels = document.querySelectorAll(`.day-alt-panel[data-alt-group="${group}"]`);
+
+      const activateAlt = (target) => {
+        buttons.forEach((b) => b.classList.toggle('active', b.dataset.altTarget === target));
+        panels.forEach((p) => p.classList.toggle('active', p.dataset.altPanel === target));
+      };
+
+      if (tripState.dayAlternatives[group]) {
+        activateAlt(tripState.dayAlternatives[group]);
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.altTarget;
+          activateAlt(target);
+          tripState.dayAlternatives[group] = target;
+          saveTripState(tripState);
+        });
+      });
+    });
+
     // 2. Actividades del itinerario marcables con persistencia
     tripState.activities = tripState.activities || {};
     document.querySelectorAll('[data-activity-id]').forEach((checkbox) => {
@@ -221,7 +247,6 @@
     const debtPeopleListEl = document.getElementById('debt-people-list');
 
     if (expenseForm && expenseListEl) {
-      // Tipos de cambio aproximados respecto a 1 EUR (funcionan sin conexión)
       const RATES_TO_EUR = { EUR: 1, HUF: 0.0025, USD: 0.92, GBP: 1.18 };
       const SYMBOLS = { EUR: '€', HUF: 'Ft', USD: '$', GBP: '£' };
       const SYMBOL_TO_CODE = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
@@ -272,8 +297,6 @@
           byCategory[exp.category] = (byCategory[exp.category] || 0) + converted;
         });
 
-        // Ajuste de deudas sobre tu gasto real:
-        // Lo que debes suma a tu gasto; lo que te deben lo reduce.
         let debtAdjustmentBase = 0;
         tripState.debts.forEach((debt) => {
           const converted = toBaseCurrency(debt.amount, debt.currency);
@@ -392,14 +415,12 @@
           peopleMap.set(key, entry);
         });
 
-        // Autocompletado de nombres ya usados
         if (debtPeopleListEl) {
           debtPeopleListEl.innerHTML = Array.from(uniqueNames.values())
             .map((name) => `<option value="${escapeHTML(name)}"></option>`)
             .join('');
         }
 
-        // Resumen global de pendientes
         if (debtSummaryChipsEl) {
           if (pendingOwedToMe === 0 && pendingIOwe === 0) {
             debtSummaryChipsEl.innerHTML = '<span class="debt-pill neutral">Sin deudas pendientes</span>';
@@ -415,7 +436,6 @@
           }
         }
 
-        // Balance neto agrupado por compañero (solo deudas pendientes)
         if (debtBalancesEl) {
           const balances = Array.from(peopleMap.values()).sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
           if (!balances.length) {
@@ -452,7 +472,6 @@
           return;
         }
 
-        // Pendientes arriba, saldadas (tachadas) debajo
         const sortedDebts = [...debts].sort((a, b) => Number(a.settled) - Number(b.settled));
 
         debtListEl.innerHTML = sortedDebts
@@ -700,7 +719,6 @@
 
         markersLayer = window.L.layerGroup().addTo(map);
 
-        // Permitir tocar en el mapa para fijar manualmente la ubicación de un nuevo restaurante
         map.on('click', (e) => {
           setDraftCoords(e.latlng.lat, e.latlng.lng);
         });
@@ -712,7 +730,6 @@
       const renderCountryFilters = () => {
         if (!restaurantFiltersEl) return;
 
-        // Mostrar siempre Todos + Viena, Bratislava y Budapest encima del mapa
         const codes = new Set(['AT', 'SK', 'HU']);
         tripState.restaurants.forEach((r) => {
           if (r.country && COUNTRY_PRESETS[r.country]) codes.add(r.country);
@@ -846,7 +863,6 @@
         });
       };
 
-      // Al cambiar el país en el formulario, centrar el mapa en ese país inmediatamente
       restaurantCountrySelect?.addEventListener('change', () => {
         const code = restaurantCountrySelect.value;
         clearSelectedCoords();
@@ -855,7 +871,6 @@
 
       restaurantPinClearBtn?.addEventListener('click', clearSelectedCoords);
 
-      // Geocodificación gratuita con OpenStreetMap (Nominatim) filtrada por el país elegido
       const geocodeRestaurant = async (name, address, countryCode) => {
         const preset = COUNTRY_PRESETS[countryCode];
         const cc = countryCode.toLowerCase();
@@ -934,7 +949,6 @@
         noteInput.value = '';
         clearSelectedCoords();
 
-        // Si el filtro estaba en otro país, cambiar al país del restaurante recién añadido
         if (activeCountryFilter !== 'ALL' && activeCountryFilter !== country) {
           activeCountryFilter = country;
         }
@@ -950,7 +964,6 @@
         showToast('Restaurante añadido al mapa');
       });
 
-      // Inicializar o recalcular el tamaño del mapa al entrar en la pestaña Restaurantes
       document.querySelector('[data-trip-tab="restaurants"]')?.addEventListener('click', () => {
         setTimeout(() => {
           initMapIfNeeded();

@@ -14,19 +14,6 @@
   <meta name="apple-mobile-web-app-title" content="Atlas">
   <meta name="theme-color" content="#F5F5F7" id="theme-color-meta">
 
-  <script>
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('atlas_settings_v1') || '{}');
-        var pref = saved.theme || 'auto';
-        var isDark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        var meta = document.getElementById('theme-color-meta');
-        if (meta) meta.setAttribute('content', isDark ? '#0A0A0C' : '#F5F5F7');
-      } catch (e) {}
-    })();
-  </script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lora:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -78,7 +65,7 @@
         <span class="duration-badge tabular">9 días</span>
       </div>
       <div class="trip-hero-content">
-        <div class="trip-hero-country">Austria · Hungría</div>
+        <div class="trip-hero-country">Austria · Eslovaquia · Hungría</div>
         <h1 class="trip-hero-title">Viena – Budapest</h1>
         <div class="trip-hero-meta tabular">
           <span class="hero-chip">30 ene – 7 feb 2027</span>
@@ -98,118 +85,483 @@
     </div>
 
     <section class="trip-tab-panel active" data-panel="itinerary">
+      <!-- ==================== DÍA 30 ENE — VIENA ==================== -->
       <article class="day-card">
         <div class="day-card-header">
-          <h2 class="day-card-title">Día 1 · Llegada a Viena</h2>
-          <span class="day-card-date tabular">30 ene</span>
+          <div>
+            <h2 class="day-card-title">Día 1 · Viena (Llegada y centro histórico)</h2>
+            <span class="day-card-date tabular">Sábado 30 ene</span>
+          </div>
+          <a class="day-map-link" href="https://maps.app.goo.gl/ymQs7B9KmzXc5SB89" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ruta Maps
+          </a>
+        </div>
+
+        <div class="day-alt-switcher" data-alt-group="day-30" role="tablist" aria-label="Alternativas del día 30">
+          <button type="button" class="day-alt-btn active" data-alt-target="plan-a">Opción A · Por libre (Eistraum)</button>
+          <button type="button" class="day-alt-btn" data-alt-target="plan-b">Opción B · Con Free Tour 18:00</button>
+        </div>
+
+        <!-- Opción A: Plan estándar -->
+        <div class="day-alt-panel active" data-alt-group="day-30" data-alt-panel="plan-a">
+          <div class="timeline">
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-1">
+              <span class="timeline-time tabular">12:45–14:30</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Llegada al apartamento y compra para el domingo</div>
+                <div class="timeline-desc">Check-in y compra en supermercado antes del cierre del fin de semana.</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Abono 7 Tage WIEN digital (25,20 € para todo el viaje)</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-2">
+              <span class="timeline-time tabular">14:30–15:15</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Almuerzo rápido: Leberkäse-Semmel o Würstelstand</div>
+                <div class="timeline-desc">Leberkäse-Semmel en panadería/supermercado (~2,50–3,50 €) o puesto de salchichas como Bitzinger (~6–7 €).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">U3 Schweglerstraße → Stephansplatz (10 min)</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-3">
+              <span class="timeline-time tabular">15:15–17:15</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Ruta a pie por el corazón de Viena (2 h)</div>
+                <div class="timeline-desc">Catedral de San Esteban (nave principal gratuita; opcional Torre Sur 8 €), calle peatonal Graben, Columna de la Peste, Iglesia de San Pedro (Peterskirche, interior barroco gratuito), Kohlmarkt y exterior del Palacio de Hofburg (Michaelerplatz y Heldenplatz al anochecer).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">A pie (~1,8 km en total)</span>
+                  <span class="timeline-badge cost">Gratis</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-4">
+              <span class="timeline-time tabular">17:30–19:30</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Rathausplatz y Wiener Eistraum 2027 (1,5–2 h)</div>
+                <div class="timeline-desc">Frente al Ayuntamiento iluminado funciona una pista de patinaje sobre hielo al aire libre de 9.500 m² (abierta del 22 ene al 7 mar, 10:00–22:00). Pasear por el recinto y el Parlamento es gratis; patinar cuesta ~11 € entrada + ~10 € alquiler de patines.</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">A pie desde Hofburg (10 min)</span>
+                  <span class="timeline-badge cost">Gratis (patinaje opcional ~21 €)</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-5">
+              <span class="timeline-time tabular">20:00–21:30</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Cena: Der Wiener Deewan o Centimeter</div>
+                <div class="timeline-desc">Der Wiener Deewan (Liechtensteinstraße, bufé pakistaní «paga lo que consideres justo», razonable 7–9 € p.p.) o Centimeter (raciones austriacas gigantes ideales para compartir, ~12–15 € p.p.).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Tranvía D o a pie (15 min)</span>
+                  <span class="timeline-badge cost">8–15 €</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30a-6">
+              <span class="timeline-time tabular">22:00+</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Noche: Bermuda Dreieck y zona del Gürtel</div>
+                <div class="timeline-desc">Bares y pubs en Schwedenplatz (como Krah Krah) y acabar cerca de casa en Travel Shack (Mariahilfer Gürtel 21) o en los locales bajo los arcos del metro del Gürtel (Chelsea, B72 o Rhiz).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">U4/U3 o a pie desde el Gürtel (5–10 min a casa)</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Opción B: Plan reajustado con Free Tour -->
+        <div class="day-alt-panel" data-alt-group="day-30" data-alt-panel="plan-b">
+          <div class="timeline">
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-1">
+              <span class="timeline-time tabular">12:45–14:45</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Llegada, traslado a Goldschlagstraße / Pelzgasse y compra</div>
+                <div class="timeline-desc">Check-in sin prisas y compra de desayunos/snacks en Hofer o Lidl (los sábados cierran a las 18:00 y el domingo todo el día).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Abono 7 Tage WIEN digital en WienMobil</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-2">
+              <span class="timeline-time tabular">14:45–15:30</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Almuerzo rápido y barato</div>
+                <div class="timeline-desc">Panadería/kebab cerca de Mariahilfer/Westbahnhof (~4–6 €) o ya en el centro en un Würstelstand como Bitzinger (~6–7 €).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Metro U3 Schweglerstraße → Stephansplatz (10 min)</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-3">
+              <span class="timeline-time tabular">15:30–16:30</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Interiores gratuitos con luz natural</div>
+                <div class="timeline-desc">Entrada a la Catedral de San Esteban (la visita de tarde cierra a las 16:30) y a la barroca Peterskirche, paseando por Graben y Kohlmarkt.</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">A pie</span>
+                  <span class="timeline-badge cost">Gratis</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-4">
+              <span class="timeline-time tabular">16:30–17:45</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Encendido de luces en Rathausplatz y Parlamento</div>
+                <div class="timeline-desc">Caminar 12 min hasta el Ayuntamiento para ver la fachada iluminada y el ambiente del Wiener Eistraum al caer la noche (~16:50). De ahí, 12–15 min a pie pasando por el exterior del Hofburg hasta Helmut-Zilk-Platz. (Mejor dejar patinar para el domingo o martes tarde para no llegar sudando y helados al tour).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">A pie</span>
+                  <span class="timeline-badge cost">Gratis</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-5">
+              <span class="timeline-time tabular">17:50–20:00</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Free Tour Clásico de Viena (salida 18:00)</div>
+                <div class="timeline-desc">Pillad un café o té caliente para llevar justo antes de empezar; os salvará del frío nocturno. Recorrido por la Ópera, el Hofburg y el casco histórico iluminados hasta terminar junto a Schwedenplatz.</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">A pie</span>
+                  <span class="timeline-badge cost">Propina recomendada (~10–15 € p.p.)</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-6">
+              <span class="timeline-time tabular">20:15–21:45</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Cena para los 7 (abiertos hasta tarde el sábado)</div>
+                <div class="timeline-desc">Der Wiener Deewan (Liechtensteinstraße 10, bufé pakistaní vegetariano paga lo que quieras hasta las 23:00, ~8–10 € p.p.) o Centimeter beim Rathaus (Lenaugasse 11, raciones enormes hasta medianoche, ~12–15 € p.p.; reservad mesa).</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Tranvía 1/D desde Schwedenplatz (~10 min)</span>
+                  <span class="timeline-badge cost">8–15 €</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="timeline-item">
+              <input type="checkbox" class="timeline-check" data-activity-id="d30b-7">
+              <span class="timeline-time tabular">22:00+</span>
+              <div class="timeline-info">
+                <div class="timeline-title">Primera noche en Viena</div>
+                <div class="timeline-desc">Empezar con una cerveza por el Bermuda Dreieck (junto a Schwedenplatz) o volver hacia casa para rematar en Travel Shack (Mariahilfer Gürtel 21) y los bares del Gürtel (Chelsea, B72, Rhiz), a 5–10 min a pie del apartamento.</div>
+                <div class="timeline-meta">
+                  <span class="timeline-badge">Tranvía / U6 o regreso a pie</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== DÍA 31 ENE — VIENA ==================== -->
+      <article class="day-card">
+        <div class="day-card-header">
+          <div>
+            <h2 class="day-card-title">Día 2 · Viena (Schönbrunn, Belvedere y Ringstraße)</h2>
+            <span class="day-card-date tabular">Domingo 31 ene</span>
+          </div>
+          <a class="day-map-link" href="https://maps.app.goo.gl/HP6Vffp6bPhyWUCS7" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ruta Maps
+          </a>
         </div>
         <div class="timeline">
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-1">
-            <span class="timeline-time tabular">12:00</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d31-1">
+            <span class="timeline-time tabular">08:30–12:00</span>
             <div class="timeline-info">
-              <div class="timeline-title">Llegada al aeropuerto de Viena y traslado al centro</div>
-              <div class="timeline-desc">Tren S7 o CAT hacia Wien Mitte y check-in en el alojamiento.</div>
+              <div class="timeline-title">Palacio y Jardines de Schönbrunn (3 h)</div>
+              <div class="timeline-desc">Abren a diario, incluso domingos (jardines desde 06:30 gratis; palacio 08:30–17:00). Recorrer el Patio de Honor, los jardines geométricos, la Fuente de Neptuno y subir a pie a la colina de la Gloriette para las mejores vistas de Viena (fuentes y terraza superior cerradas en invierno).</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">Tranvía 52 o 60 desde Westbahnhof (15 min)</span>
+                <span class="timeline-badge cost">Jardines gratis</span>
+              </div>
             </div>
           </label>
+
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-2">
-            <span class="timeline-time tabular">16:30</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d31-2">
+            <span class="timeline-time tabular">12:15–13:45</span>
             <div class="timeline-info">
-              <div class="timeline-title">Catedral de San Esteban, Graben y Palacio Hofburg</div>
-              <div class="timeline-desc">Primer paseo por el casco histórico y parada en café vienés.</div>
+              <div class="timeline-title">Comida de domingo (Karlsplatz / Mariahilfer)</div>
+              <div class="timeline-desc">Al cerrar los supermercados, menú rápido en Swing Kitchen (hamburguesas veganas locales muy buenas, ~11 €), kebab o fideos asiáticos (~7–9 €), o zona de comidas de Westbahnhof.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">Metro U4 Schönbrunn → Karlsplatz (10 min)</span>
+                <span class="timeline-badge cost">8–12 €</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d31-3">
+            <span class="timeline-time tabular">14:00–16:45</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Eje Barroco del Sur (2,5 h): Karlskirche y Belvedere</div>
+              <div class="timeline-desc">Visita exterior o interior a la Karlskirche (domingos 11:30–19:00; estudiantes 6 €), paso por Schwarzenbergplatz y recorrido por los jardines del Palacio Belvedere (conectan el Alto y el Bajo Belvedere). Opcional: entrar al Alto Belvedere para ver El Beso de Klimt (estudiantes &lt; 26 años: 19 €).</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie desde Karlsplatz hasta Belvedere (15 min)</span>
+                <span class="timeline-badge cost">Exteriores gratis</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d31-4">
+            <span class="timeline-time tabular">17:00–18:45</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Ringstraße, Ópera Estatal y MuseumsQuartier (MQ)</div>
+              <div class="timeline-desc">Paseo al anochecer viendo la fachada iluminada de la Staatsoper, la Albertina (terraza exterior con vistas a la Ópera) y los patios culturales del MuseumsQuartier, punto de reunión juvenil.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">Tranvía D o a pie (20 min)</span>
+                <span class="timeline-badge cost">Gratis</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d31-5">
+            <span class="timeline-time tabular">19:00–21:30</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Plan cultural opcional: Ópera Estatal (Stehplatz) o Centimeter</div>
+              <div class="timeline-desc">Función en la Ópera Estatal con entradas de pie por 13 € (balcón), 15 € (galería) o 18 € (platea) — hacer cola ~80 min antes y debéis ir los 7 juntos (1 entrada por persona). Alternativa: cena temprana en Centimeter bei den Stadtbahnbögen y cervezas tranquilas por el Gürtel.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">U3 de regreso a Schweglerstraße / Westbahnhof (6 min)</span>
+              </div>
             </div>
           </label>
         </div>
       </article>
 
+      <!-- ==================== DÍA 1 FEB — BRATISLAVA ==================== -->
       <article class="day-card">
         <div class="day-card-header">
-          <h2 class="day-card-title">Día 2 · Palacios de Viena</h2>
-          <span class="day-card-date tabular">31 ene</span>
+          <div>
+            <h2 class="day-card-title">Día 3 · Excursión a Bratislava</h2>
+            <span class="day-card-date tabular">Lunes 1 feb</span>
+          </div>
+          <a class="day-map-link" href="https://maps.app.goo.gl/JhPF1dGKuRuKherC7" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ruta Maps
+          </a>
         </div>
         <div class="timeline">
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-3">
-            <span class="timeline-time tabular">09:30</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-1">
+            <span class="timeline-time tabular">10:30–12:15</span>
             <div class="timeline-info">
-              <div class="timeline-title">Palacio de Schönbrunn</div>
-              <div class="timeline-desc">Visita al interior y paseo por los jardines hasta la Glorieta.</div>
+              <div class="timeline-title">Castillo de Bratislava</div>
+              <div class="timeline-desc">Subir directamente desde Most SNP (10 min cuesta arriba). Recinto, murallas, vistas del Danubio y Jardín Barroco (abierto 09:00–16:00 en febrero) 100 % gratis. El Museo de Historia interior abre los lunes (10:00–18:00; 7 € estudiantes).</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie desde Most SNP (10 min)</span>
+                <span class="timeline-badge cost">Gratis (Museo 7 € est.)</span>
+              </div>
             </div>
           </label>
+
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-4">
-            <span class="timeline-time tabular">15:30</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-2">
+            <span class="timeline-time tabular">12:15–13:45</span>
             <div class="timeline-info">
-              <div class="timeline-title">Palacio Belvedere y Ópera Estatal</div>
-              <div class="timeline-desc">Colección de Klimt en el Alto Belvedere y cena típica.</div>
+              <div class="timeline-title">Casco Antiguo (Staré Mesto)</div>
+              <div class="timeline-desc">Bajar hacia la Catedral de San Martín, recorrer la calle empedrada Kapitulská y subir a la Puerta de San Miguel (única puerta medieval conservada). Continuar por Plaza Principal (Hlavné námestie), Fuente de Maximiliano, Palacio Primacial y buscar las estatuas de bronce Čumil y Schöne Náci.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie</span>
+                <span class="timeline-badge cost">Gratis</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-3">
+            <span class="timeline-time tabular">13:45–15:15</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Comida: Slovak Pub</div>
+              <div class="timeline-desc">Comida tradicional eslovaca en pleno centro histórico.</div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-4">
+            <span class="timeline-time tabular">15:15–16:30</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Iglesia Azul y paseo del Danubio</div>
+              <div class="timeline-desc">Caminar 12 min hasta la Iglesia de Santa Isabel (Modrý kostolík), joya modernista completamente azul pastel, y volver bordeando el paseo fluvial del Danubio.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie (12 min)</span>
+                <span class="timeline-badge cost">Gratis</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-5">
+            <span class="timeline-time tabular">16:30–17:45</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Atardecer en Most SNP y Mirador UFO</div>
+              <div class="timeline-desc">Al anochecer (~16:50), cruzar la pasarela peatonal del puente Most SNP hasta el parque Sad Janka Kráľa para la mejor foto iluminada del Castillo (gratis), o subir al mirador UFO a 95 m (10:00–23:00; 10,50 € estudiantes por la tarde; solo venta en taquilla).</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge cost">Parque gratis / UFO 10,50 € est.</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-6">
+            <span class="timeline-time tabular">18:00–19:00</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Merienda y cerveza artesanal</div>
+              <div class="timeline-desc">Probar un Bratislavský rožok (bollo tradicional de amapola o nuez, ~2–3 €) o una cerveza artesanal (~3 €) en el casco antiguo.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge cost">~2–3 €</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d01-7">
+            <span class="timeline-time tabular">19:50</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Regreso a Viena desde Most SNP</div>
+              <div class="timeline-desc">Llegada a Viena hacia las 20:55, cenar y descansar.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">Bus Most SNP → Viena (~1 h 05 min)</span>
+              </div>
             </div>
           </label>
         </div>
       </article>
 
+      <!-- ==================== DÍA 2 FEB — VIENA ==================== -->
       <article class="day-card">
         <div class="day-card-header">
-          <h2 class="day-card-title">Día 3 · Tren a Budapest y Pest</h2>
-          <span class="day-card-date tabular">1 feb</span>
+          <div>
+            <h2 class="day-card-title">Día 4 · Viena (Hundertwasser, Prater y despedida)</h2>
+            <span class="day-card-date tabular">Martes 2 feb</span>
+          </div>
+          <a class="day-map-link" href="https://maps.app.goo.gl/sxF1WkrDkjhbUBHW7" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ruta Maps
+          </a>
         </div>
         <div class="timeline">
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-5">
-            <span class="timeline-time tabular">09:40</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-1">
+            <span class="timeline-time tabular">09:00–10:30</span>
             <div class="timeline-info">
-              <div class="timeline-title">Tren Wien Hauptbahnhof → Budapest Keleti</div>
-              <div class="timeline-desc">Trayecto directo en Railjet / RegioJet (~2 h 40 min).</div>
+              <div class="timeline-title">Hundertwasserhaus y Hundertwasser Village (1 h)</div>
+              <div class="timeline-desc">El conjunto residencial más colorido y surrealista de Viena, obra de Friedensreich Hundertwasser.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">U3 hasta Landstraße + 10 min a pie (o tranvía 1)</span>
+              </div>
             </div>
           </label>
+
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-6">
-            <span class="timeline-time tabular">16:00</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-2">
+            <span class="timeline-time tabular">10:45–12:15</span>
             <div class="timeline-info">
-              <div class="timeline-title">Basílica de San Esteban y Parlamento iluminado</div>
-              <div class="timeline-desc">Paseo por la orilla del Danubio al anochecer.</div>
+              <div class="timeline-title">Parque Prater y Campus WU Wien (1,5 h)</div>
+              <div class="timeline-desc">Caminata por la alameda principal hasta la histórica Noria Gigante (Riesenrad; subir es opcional, ~14–15 €). Al lado, recorrer el Campus de la Universidad de Economía (WU), con edificios futuristas de Zaha Hadid.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie desde Hundertwasserhaus (15 min)</span>
+                <span class="timeline-badge cost">Noria opcional ~14–15 €</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-3">
+            <span class="timeline-time tabular">12:45–14:30</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Naschmarkt y Pabellón de la Secesión (1,5–2 h)</div>
+              <div class="timeline-desc">Gran mercado al aire libre (martes 06:00–21:00). Ideal para comer barato en grupo entre puestos de falafel, hummus, pita, sándwiches calientes y cocina oriental. Justo al principio está la cúpula dorada de la Secesión.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">Metro U2 Praterstern → Karlsplatz o U4 Kettenbrückengasse</span>
+                <span class="timeline-badge cost">7–10 €</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-4">
+            <span class="timeline-time tabular">14:45–16:30</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Biblioteca Nacional (Prunksaal) o Barrio Bohemio de Spittelberg (1,5 h)</div>
+              <div class="timeline-desc">La Sala Imperial de la Biblioteca Nacional es una maravilla barroca a precio razonable (10 € reducida). Después, paseo por las callejuelas de Spittelberg y Mariahilfer Straße.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie desde Naschmarkt (15 min)</span>
+                <span class="timeline-badge cost">Gratis / 10–12 €</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-5">
+            <span class="timeline-time tabular">16:45–18:00</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Atardecer panorámico gratis en IKEA Wien Westbahnhof</div>
+              <div class="timeline-desc">Subir a la azotea verde del IKEA Wien Westbahnhof (acceso público gratuito, a 6 min del alojamiento) para ver Viena iluminada a 360°.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">U3 hasta Westbahnhof</span>
+                <span class="timeline-badge cost">Gratis</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="timeline-item">
+            <input type="checkbox" class="timeline-check" data-activity-id="d02-6">
+            <span class="timeline-time tabular">19:30–21:30</span>
+            <div class="timeline-info">
+              <div class="timeline-title">Cena de despedida vienesa: Schnitzelwirt</div>
+              <div class="timeline-desc">Wiener Schnitzel gigantes (imprescindible reservar para 7). Después, última ronda en el Gürtel o Travel Shack y hacer mochilas.</div>
+              <div class="timeline-meta">
+                <span class="timeline-badge">A pie o tranvía 49</span>
+                <span class="timeline-badge cost">14–18 €</span>
+              </div>
             </div>
           </label>
         </div>
       </article>
 
+      <!-- ==================== DÍA 3 FEB EN ADELANTE — BUDAPEST ==================== -->
       <article class="day-card">
         <div class="day-card-header">
-          <h2 class="day-card-title">Día 4 · Buda y Termas</h2>
-          <span class="day-card-date tabular">2 feb</span>
+          <div>
+            <h2 class="day-card-title">Día 5 · Traslado a Budapest (3–7 feb)</h2>
+            <span class="day-card-date tabular">Miércoles 3 feb</span>
+          </div>
         </div>
         <div class="timeline">
           <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-7">
-            <span class="timeline-time tabular">09:00</span>
+            <input type="checkbox" class="timeline-check" data-activity-id="d03-1">
+            <span class="timeline-time tabular">Mañana</span>
             <div class="timeline-info">
-              <div class="timeline-title">Bastión de los Pescadores y Castillo de Buda</div>
-              <div class="timeline-desc">Vistas panorámicas del Danubio y casco histórico de Buda.</div>
-            </div>
-          </label>
-          <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-8">
-            <span class="timeline-time tabular">15:30</span>
-            <div class="timeline-info">
-              <div class="timeline-title">Balneario Széchenyi o Gellért</div>
-              <div class="timeline-desc">Tarde de termas calientes al aire libre en pleno invierno.</div>
-            </div>
-          </label>
-        </div>
-      </article>
-
-      <article class="day-card">
-        <div class="day-card-header">
-          <h2 class="day-card-title">Día 5 · Último paseo y regreso</h2>
-          <span class="day-card-date tabular">3 feb</span>
-        </div>
-        <div class="timeline">
-          <label class="timeline-item">
-            <input type="checkbox" class="timeline-check" data-activity-id="vb-9">
-            <span class="timeline-time tabular">10:00</span>
-            <div class="timeline-info">
-              <div class="timeline-title">Mercado Central de Budapest y traslado al aeropuerto</div>
-              <div class="timeline-desc">Compras de última hora y autobús 100E al aeropuerto.</div>
+              <div class="timeline-title">Bus Viena → Budapest</div>
+              <div class="timeline-desc">Tramo de Budapest (3–7 de febrero) pendiente de añadir el itinerario detallado.</div>
             </div>
           </label>
         </div>
@@ -221,31 +573,29 @@
         <div class="info-card">
           <div class="info-card-kicker">Vuelos</div>
           <h3>Ida a Viena</h3>
-          <p>Ryanair  9:45 - 12:45</p>
+          <p>Ryanair · 9:45 - 12:45</p>
           <button type="button" class="code-pill" data-copy="FR690">Localizador: FR690</button>
         </div>
 
-        <div class="info-grid">
         <div class="info-card">
           <div class="info-card-kicker">Vuelos</div>
           <h3>Vuelta a Madrid</h3>
-          <p>Wizz air | 14:00 - 17:30 | T2</p>
+          <p>Wizz Air · 14:00 - 17:30 · T2</p>
           <button type="button" class="code-pill" data-copy="W62371">Localizador: W62371</button>
         </div>
 
-
         <div class="info-card">
           <div class="info-card-kicker">Conexión entre ciudades</div>
-          <h3>Bus Viena → Budapest  | 3 de febrero</h3>
+          <h3>Bus Viena → Budapest · 3 de febrero</h3>
           <p>Salida desde Wien Hbf · Llegada a Budapest Keleti o Kelenföld.</p>
           <button type="button" class="code-pill" data-copy="TREN-PENDIENTE">Billete: TREN-PENDIENTE</button>
         </div>
 
         <div class="info-card">
           <div class="info-card-kicker">Alojamientos</div>
-          <h3>Hotel Viena / Hotel Budapest</h3>
-          <p>Edita este bloque con las direcciones y horas de check-in.</p>
-          <button type="button" class="code-pill" data-copy="HOTEL-PENDIENTE">Reserva: HOTEL-PENDIENTE</button>
+          <h3>Apartamento Viena / Hotel Budapest</h3>
+          <p>Viena: zona Goldschlagstraße / Pelzgasse (cerca de Westbahnhof y Schweglerstraße).</p>
+          <button type="button" class="code-pill" data-copy="Goldschlagstraße, Viena">Copiar zona Viena</button>
         </div>
       </div>
     </section>

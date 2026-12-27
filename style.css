@@ -3013,3 +3013,156 @@ button {
   background: linear-gradient(90deg, #00E5FF, #FF2E93);
   box-shadow: 0 0 10px rgba(255, 46, 147, 0.5);
 }
+
+/* ==========================================================================
+   ITINERARIO DETALLADO: RUTAS GOOGLE MAPS, ALTERNATIVAS Y ETIQUETAS
+   ========================================================================== */
+
+.day-card-header {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.day-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.16s var(--ease-spring), background 0.18s ease;
+}
+
+.day-map-link:hover {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.day-map-link:active {
+  transform: scale(0.96);
+}
+
+.day-alt-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.day-alt-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.day-alt-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.day-alt-panel {
+  display: none;
+}
+
+.day-alt-panel.active {
+  display: block;
+}
+
+.timeline-time {
+  min-width: 82px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.timeline-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.timeline-badge.cost {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .day-alt-switcher {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-item {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .timeline-time {
+    min-width: auto;
+  }
+
+  .timeline-info {
+    flex-basis: 100%;
+    padding-left: 30px;
+  }
+}
+
+/* Adaptación a temas visuales personalizados */
+[data-theme="cartoon"] .day-map-link,
+[data-theme="cartoon"] .day-alt-switcher,
+[data-theme="cartoon"] .timeline-badge {
+  border: 2px solid #1E1B18;
+  box-shadow: 2px 2px 0 #1E1B18;
+}
+
+[data-theme="cartoon"] .day-alt-btn.active {
+  border: 2px solid #1E1B18;
+  background-color: #FFFFFF;
+}
+
+[data-theme="pixel"] .day-map-link,
+[data-theme="pixel"] .day-alt-switcher,
+[data-theme="pixel"] .timeline-badge {
+  border: 2px solid #F4F4F4;
+}
+
+[data-theme="pixel"] .day-alt-btn.active,
+[data-theme="pixel"] .day-map-link:hover {
+  background-color: #FFCD75;
+  color: #1A1C2C;
+}
+
+[data-theme="journal"] .day-map-link,
+[data-theme="journal"] .timeline-badge {
+  border: 1px dashed #9E8A6E;
+}
+
+[data-theme="cyber"] .day-map-link:hover {
+  background-color: #00E5FF;
+  color: #090B1A;
+}
