@@ -6,7 +6,15 @@
   'use strict';
 
   const tripId = document.body.dataset.tripId || 'trip';
-  const STORAGE_KEY = `atlas_trip_detail_${tripId}_v1`;
+  const isSharedStandalone = document.documentElement.dataset.sharedStandalone === 'true';
+  const sharedSeed =
+    window.__ATLAS_SHARED_SEED__ && typeof window.__ATLAS_SHARED_SEED__ === 'object'
+      ? window.__ATLAS_SHARED_SEED__
+      : null;
+
+  const STORAGE_KEY = isSharedStandalone
+    ? `atlas_shared_trip_${tripId}_${sharedSeed?.seedId || 'copy'}_v1`
+    : `atlas_trip_detail_${tripId}_v1`;
 
   const THEME_META_COLORS = {
     light: '#F5F5F7',
@@ -27,16 +35,45 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
-  function loadTripState() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    } catch {
-      return {};
+  function cloneSharedSeed(seed) {
+    const initial = {};
+    if (Array.isArray(seed.restaurants)) {
+      initial.restaurants = seed.restaurants.map((r) => ({ ...r }));
     }
+    if (seed.activities && typeof seed.activities === 'object') {
+      initial.activities = { ...seed.activities };
+    }
+    if (seed.dayAlternatives && typeof seed.dayAlternatives === 'object') {
+      initial.dayAlternatives = { ...seed.dayAlternatives };
+    }
+    initial._seededFrom = seed.seedId || true;
+    return initial;
   }
 
   function saveTripState(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
+  function loadTripState() {
+    let stored = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch {}
+
+    if (stored && typeof stored === 'object') {
+      return stored;
+    }
+
+    if (isSharedStandalone && sharedSeed) {
+      const initial = cloneSharedSeed(sharedSeed);
+      saveTripState(initial);
+      return initial;
+    }
+
+    return {};
   }
 
   function applyTheme() {
@@ -975,24 +1012,309 @@
     }
 
     // 6. Botón compartir (nativo en iPhone)
-    document.getElementById('btn-share-trip')?.addEventListener('click', async () => {
-      const shareData = {
-        title: document.title,
-        text: `Itinerario y detalles de mi viaje: ${document.title}`,
-        url: window.location.href
+    // 6. Botón compartir como archivo HTML autocontenido (sin acceso a Atlas)
+    const shareBtn = document.getElementById('btn-share-trip');
+    if (shareBtn) {
+      const assetCache = {
+        styles: new Map(),
+        scripts: new Map()
       };
-      if (navigator.share) {
+
+      const isLocalRelativeUrl = (rawUrl) =>
+        Boolean(rawUrl) && !/^(?:https?:|data:|blob:|mailto:|tel:|\/\/)/i.test(rawUrl.trim());
+
+      const safeInlineStyle = (css) => String(css || '').replace(/<\/(style)/gi, '<\\/$1');
+      const safeInlineScript = (code) => String(code || '').replace(/<\/(script)/gi, '<\\/$1');
+
+      const readCssFromStyleSheets = (absHref) => {
         try {
-          await navigator.share(shareData);
+          for (const sheet of Array.from(document.styleSheets)) {
+            if (sheet.href === absHref && sheet.cssRules) {
+              return Array.from(sheet.cssRules)
+                .map((rule) => rule.cssText)
+                .join('\n');
+            }
+          }
         } catch {}
-      } else {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          showToast('Enlace del viaje copiado');
-        } catch {
-          showToast('Enlace listo para compartir');
+        return '';
+      };
+
+      // Precarga en segundo plano los recursos locales para que navigator.share()
+      // en iOS Safari no pierda el gesto de usuario esperando a fetch().
+      const preloadLocalAssets = async () => {
+        if (isSharedStandalone) return;
+
+        const localStyles = Array.from(document.querySelectorAll('link[rel="stylesheet"][href]')).filter(
+          (el) => isLocalRelativeUrl(el.getAttribute('href'))
+        );
+        const localScripts = Array.from(document.querySelectorAll('script[src]')).filter(
+          (el) => isLocalRelativeUrl(el.getAttribute('src'))
+        );
+
+        await Promise.all([
+          ...localStyles.map(async (link) => {
+            const raw = link.getAttribute('href');
+            if (assetCache.styles.has(raw)) return;
+            try {
+              const res = await fetch(link.href, { cache: 'force-cache' });
+              if (res.ok) {
+                assetCache.styles.set(raw, await res.text());
+                return;
+              }
+            } catch {}
+            const fallbackCss = readCssFromStyleSheets(link.href);
+            if (fallbackCss) assetCache.styles.set(raw, fallbackCss);
+          }),
+          ...localScripts.map(async (script) => {
+            const raw = script.getAttribute('src');
+            if (assetCache.scripts.has(raw)) return;
+            try {
+              const res = await fetch(script.src, { cache: 'force-cache' });
+              if (res.ok) assetCache.scripts.set(raw, await res.text());
+            } catch {}
+          })
+        ]);
+      };
+
+      const preloadPromise = preloadLocalAssets();
+
+      const buildFileName = () => {
+        const rawName = (tripId || document.title || 'viaje')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return `${rawName || 'viaje'}-compartido.html`;
+      };
+
+      const buildStandaloneExportHTML = () => {
+        const clone = document.documentElement.cloneNode(true);
+        clone.setAttribute('data-shared-standalone', 'true');
+
+        // 1. Limpiar título y metadatos que referencian a Atlas o rutas relativas
+        const navTitle = document.querySelector('.trip-nav-title')?.textContent?.trim();
+        const cleanTitle =
+          navTitle || document.title.replace(/\s*[—-]\s*Atlas\s*$/i, '').trim() || 'Viaje compartido';
+
+        const titleEl = clone.querySelector('title');
+        if (titleEl) titleEl.textContent = cleanTitle;
+
+        const appTitleMeta = clone.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (appTitleMeta) appTitleMeta.setAttribute('content', cleanTitle);
+
+        clone.querySelectorAll('link[rel="manifest"]').forEach((el) => el.remove());
+        clone
+          .querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+          .forEach((el) => {
+            if (isLocalRelativeUrl(el.getAttribute('href'))) el.remove();
+          });
+
+        // 2. Eliminar por completo el enlace de vuelta a Atlas (../index.html)
+        clone.querySelectorAll('.back-link').forEach((el) => {
+          const badge = document.createElement('span');
+          badge.className = 'shared-trip-badge';
+          badge.textContent = 'Viaje compartido';
+          el.replaceWith(badge);
+        });
+        clone.querySelectorAll('a[href]').forEach((a) => {
+          const href = a.getAttribute('href') || '';
+          if (isLocalRelativeUrl(href) && /(^|\/)index\.html([?#].*)?$/i.test(href)) {
+            a.remove();
+          }
+        });
+
+        // 3. Incrustar hojas de estilo locales (../style.css)
+        clone.querySelectorAll('link[rel="stylesheet"][href]').forEach((link) => {
+          const rawHref = link.getAttribute('href');
+          if (!isLocalRelativeUrl(rawHref)) return;
+          const css = assetCache.styles.get(rawHref) || readCssFromStyleSheets(link.href);
+          if (css) {
+            const styleEl = document.createElement('style');
+            styleEl.setAttribute('data-atlas-inlined', 'style');
+            styleEl.textContent = safeInlineStyle(css);
+            link.replaceWith(styleEl);
+          } else {
+            link.remove();
+          }
+        });
+
+        // 4. Incrustar scripts locales (trip-template.js, trip-documents.js, etc.)
+        clone.querySelectorAll('script[src]').forEach((script) => {
+          const rawSrc = script.getAttribute('src');
+          if (!isLocalRelativeUrl(rawSrc)) return;
+          const code = assetCache.scripts.get(rawSrc);
+          if (code) {
+            const inlineScript = document.createElement('script');
+            const tagName = rawSrc.includes('trip-template')
+              ? 'trip-template'
+              : rawSrc.includes('trip-documents')
+                ? 'trip-documents'
+                : 'local-script';
+            inlineScript.setAttribute('data-atlas-inlined', tagName);
+            inlineScript.textContent = safeInlineScript(code);
+            script.replaceWith(inlineScript);
+          } else {
+            script.remove();
+          }
+        });
+
+        // 5. Reiniciar estados de interfaz y limpiar datos privados (gastos, deudas, equipaje, notas, documentos)
+        const tabButtons = clone.querySelectorAll('[data-trip-tab]');
+        const tabPanels = clone.querySelectorAll('.trip-tab-panel');
+        const firstTab = tabButtons[0]?.dataset.tripTab || 'itinerary';
+        tabButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.tripTab === firstTab));
+        tabPanels.forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === firstTab));
+
+        // Limpiar checks visuales del itinerario (se hidratarán desde __ATLAS_SHARED_SEED__)
+        clone.querySelectorAll('[data-activity-id]').forEach((cb) => {
+          cb.removeAttribute('checked');
+          cb.closest('.timeline-item')?.classList.remove('done');
+        });
+
+        // Limpiar contenedor Leaflet y UI de restaurantes (se hidratarán desde __ATLAS_SHARED_SEED__)
+        const clonedMap = clone.querySelector('#restaurant-map');
+        if (clonedMap) {
+          clonedMap.innerHTML = '';
+          clonedMap.className = 'restaurant-map';
+          clonedMap.removeAttribute('style');
+          clonedMap.removeAttribute('tabindex');
         }
-      }
-    });
+        const clearHTML = (selector) => {
+          const el = clone.querySelector(selector);
+          if (el) el.innerHTML = '';
+        };
+        const clearValue = (selector) => {
+          const el = clone.querySelector(selector);
+          if (!el) return;
+          el.value = '';
+          el.removeAttribute('value');
+          if (el.tagName === 'TEXTAREA') el.textContent = '';
+        };
+
+        clearHTML('#restaurant-list');
+        clearHTML('#restaurant-country-filters');
+        clearValue('#restaurant-name');
+        clearValue('#restaurant-address');
+        clearValue('#restaurant-note');
+        const clonedPinStatus = clone.querySelector('#restaurant-pin-status');
+        if (clonedPinStatus) clonedPinStatus.setAttribute('hidden', '');
+
+        // Limpiar datos privados del remitente para que el destinatario reciba pestañas vacías y funcionales
+        clearHTML('#expense-list');
+        clearHTML('#expense-categories');
+        clearHTML('#debt-list');
+        clearHTML('#debt-net-balances');
+        clearHTML('#debt-summary-chips');
+        clearHTML('#debt-people-list');
+        clearValue('#expense-budget-input');
+        clearValue('#expense-title');
+        clearValue('#expense-amount');
+        clearValue('#debt-person');
+        clearValue('#debt-concept');
+        clearValue('#debt-amount');
+        clearHTML('#trip-packing-list');
+        clearValue('#trip-packing-input');
+        clearValue('#trip-notes');
+
+        const clonedExpTotal = clone.querySelector('#expense-total');
+        if (clonedExpTotal) clonedExpTotal.textContent = '0,00 €';
+        const clonedExpBreakdown = clone.querySelector('#expense-breakdown');
+        if (clonedExpBreakdown) clonedExpBreakdown.textContent = '';
+        const clonedExpRemaining = clone.querySelector('#expense-remaining');
+        if (clonedExpRemaining) clonedExpRemaining.textContent = '—';
+
+        // Reiniciar módulo de documentos privados (IndexedDB)
+        const clonedDocsPanel = clone.querySelector('.trip-tab-panel[data-panel="documents"]');
+        if (clonedDocsPanel) {
+          clonedDocsPanel.innerHTML = '';
+          clonedDocsPanel.removeAttribute('data-docs-initialized');
+        }
+        clone.querySelector('#doc-preview-modal')?.remove();
+        clone.querySelector('#doc-edit-modal')?.remove();
+        clone.querySelector('#trip-documents-styles')?.remove();
+
+        const clonedToast = clone.querySelector('#toast');
+        if (clonedToast) {
+          clonedToast.classList.remove('show');
+          clonedToast.textContent = '';
+        }
+
+        // 6. Incrustar la semilla compartida (itinerario + opción de día + restaurantes)
+        const seedPayload = {
+          seedId: Date.now().toString(36),
+          tripId,
+          exportedAt: new Date().toISOString(),
+          activities: tripState.activities && typeof tripState.activities === 'object' ? { ...tripState.activities } : {},
+          dayAlternatives:
+            tripState.dayAlternatives && typeof tripState.dayAlternatives === 'object'
+              ? { ...tripState.dayAlternatives }
+              : {},
+          restaurants: Array.isArray(tripState.restaurants)
+            ? tripState.restaurants.map((r) => ({ ...r }))
+            : []
+        };
+
+        clone.querySelector('#atlas-shared-seed')?.remove();
+        const seedScript = document.createElement('script');
+        seedScript.id = 'atlas-shared-seed';
+        seedScript.textContent = `window.__ATLAS_SHARED_SEED__ = ${safeInlineScript(JSON.stringify(seedPayload))};`;
+
+        const templateScriptInClone = clone.querySelector('script[data-atlas-inlined="trip-template"]');
+        if (templateScriptInClone && templateScriptInClone.parentNode) {
+          templateScriptInClone.parentNode.insertBefore(seedScript, templateScriptInClone);
+        } else {
+          clone.querySelector('body')?.appendChild(seedScript);
+        }
+
+        return {
+          title: cleanTitle,
+          fileName: buildFileName(),
+          html: `<!DOCTYPE html>\n${clone.outerHTML}`
+        };
+      };
+
+      const downloadHTMLFile = (html, fileName) => {
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+
+      shareBtn.addEventListener('click', async () => {
+        // Si todavía estaba precargando al pulsar justo al abrir la página, esperamos
+        if (!isSharedStandalone && assetCache.scripts.size === 0) {
+          await preloadPromise;
+        }
+
+        const { title, fileName, html } = buildStandaloneExportHTML();
+
+        try {
+          const file = new File([html], fileName, { type: 'text/html' });
+          if (
+            typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files: [file] })
+          ) {
+            await navigator.share({
+              title,
+              text: `Te comparto la guía interactiva de ${title} (itinerario, información y restaurantes).`,
+              files: [file]
+            });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+
+        downloadHTMLFile(html, fileName);
+        showToast(`Archivo descargado: ${fileName}`);
+      });
+    }
   });
 })();

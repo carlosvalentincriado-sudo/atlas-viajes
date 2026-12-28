@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlas-viajes-v16';
+const CACHE_NAME = 'atlas-viajes-v17';
 
 const PRECACHE_ASSETS = [
   './',
