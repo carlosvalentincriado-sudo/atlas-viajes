@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlas-viajes-v17';
+const CACHE_NAME = 'atlas-viajes-v18';
 
 const PRECACHE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const PRECACHE_ASSETS = [
   './assets/icon-512.png',
   './assets/trip-template.js',
   './assets/trip-documents.js',
+  './assets/trip-tools.js',
   './viajes/viena-budapest.html'
 ];
 

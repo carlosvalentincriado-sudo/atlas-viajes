@@ -16,6 +16,8 @@
     ? `atlas_shared_trip_${tripId}_${sharedSeed?.seedId || 'copy'}_v1`
     : `atlas_trip_detail_${tripId}_v1`;
 
+  const FX_STORAGE_KEY = 'atlas_fx_rates_v1';
+
   const THEME_META_COLORS = {
     light: '#F5F5F7',
     dark: '#0A0A0C',
@@ -105,17 +107,24 @@
     applyTheme();
     const tripState = loadTripState();
 
-    // 1. Pestañas segmentadas (Itinerario, Logística, Restaurantes, Gastos, Equipaje, Notas)
-    document.querySelectorAll('[data-trip-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tripTab;
-        document.querySelectorAll('[data-trip-tab]').forEach((b) =>
-          b.classList.toggle('active', b === btn)
-        );
-        document.querySelectorAll('.trip-tab-panel').forEach((panel) =>
-          panel.classList.toggle('active', panel.dataset.panel === target)
-        );
-      });
+    // 1. Pestañas segmentadas con delegación (soporta pestañas dinámicas como Mapa y Tiempo)
+    const switchTripTab = (target) => {
+      if (!target) return;
+      document.querySelectorAll('[data-trip-tab]').forEach((b) =>
+        b.classList.toggle('active', b.dataset.tripTab === target)
+      );
+      document.querySelectorAll('.trip-tab-panel').forEach((panel) =>
+        panel.classList.toggle('active', panel.dataset.panel === target)
+      );
+      window.dispatchEvent(new CustomEvent('atlas:tab-changed', { detail: { tab: target } }));
+    };
+
+    window.__ATLAS_SWITCH_TAB__ = switchTripTab;
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-trip-tab]');
+      if (!btn) return;
+      switchTripTab(btn.dataset.tripTab);
     });
 
     // 1.5 Selector de alternativas por día (ej. Día 30: Opción A / Opción B)
@@ -265,7 +274,7 @@
       });
     }
 
-    // 5.5 Control de gastos, deudas y balance neto por viaje
+    // 5.5 Control de gastos, deudas y balance neto por viaje (con tipos de cambio actualizables)
     const expenseForm = document.getElementById('expense-form');
     const expenseListEl = document.getElementById('expense-list');
     const expenseTotalEl = document.getElementById('expense-total');
@@ -284,9 +293,55 @@
     const debtPeopleListEl = document.getElementById('debt-people-list');
 
     if (expenseForm && expenseListEl) {
-      const RATES_TO_EUR = { EUR: 1, HUF: 0.0025, USD: 0.92, GBP: 1.18 };
-      const SYMBOLS = { EUR: '€', HUF: 'Ft', USD: '$', GBP: '£' };
+      const DEFAULT_FROM_EUR = {
+        EUR: 1,
+        HUF: 400,
+        USD: 1.08,
+        GBP: 0.85,
+        CZK: 25.2,
+        PLN: 4.3,
+        CHF: 0.94,
+        JPY: 162,
+        SEK: 11.4,
+        NOK: 11.7,
+        DKK: 7.46,
+        RON: 4.97,
+        TRY: 37.5,
+        MXN: 21.5,
+        CAD: 1.5,
+        AUD: 1.65
+      };
+
+      const SYMBOLS = {
+        EUR: '€',
+        HUF: 'Ft',
+        USD: '$',
+        GBP: '£',
+        CZK: 'Kč',
+        PLN: 'zł',
+        CHF: 'Fr',
+        JPY: '¥',
+        SEK: 'kr',
+        NOK: 'kr',
+        DKK: 'kr',
+        RON: 'lei',
+        TRY: '₺',
+        MXN: '$',
+        CAD: '$',
+        AUD: '$'
+      };
+
       const SYMBOL_TO_CODE = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
+
+      const getRatesFromEur = () => {
+        try {
+          const cached = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || 'null');
+          if (cached && cached.rates && typeof cached.rates === 'object') {
+            return { ...DEFAULT_FROM_EUR, ...cached.rates, EUR: 1 };
+          }
+        } catch {}
+        return { ...DEFAULT_FROM_EUR };
+      };
 
       let baseCode = 'EUR';
       try {
@@ -305,12 +360,14 @@
       }
 
       const toBaseCurrency = (amount, fromCode) => {
-        const eurValue = amount * (RATES_TO_EUR[fromCode] || 1);
-        return eurValue / (RATES_TO_EUR[baseCode] || 1);
+        const rates = getRatesFromEur();
+        const fromRate = Number(rates[fromCode]) || 1;
+        const baseRate = Number(rates[baseCode]) || 1;
+        return (amount / fromRate) * baseRate;
       };
 
       const formatMoney = (amount, code) => {
-        const isZeroDecimals = code === 'HUF';
+        const isZeroDecimals = code === 'HUF' || code === 'JPY';
         const formatted = amount.toLocaleString('es-ES', {
           minimumFractionDigits: isZeroDecimals ? 0 : 2,
           maximumFractionDigits: isZeroDecimals ? 0 : 2
@@ -645,9 +702,19 @@
         showToast('Deuda registrada');
       });
 
+      // Recalcular automáticamente al actualizar tipos de cambio desde el conversor
+      window.addEventListener('atlas:rates-updated', () => {
+        renderExpenses();
+        renderDebts();
+      });
+
       renderExpenses();
       renderDebts();
     }
+
+    // Exponer lista de restaurantes para el mapa unificado
+    window.__ATLAS_GET_RESTAURANTS__ = () =>
+      Array.isArray(tripState.restaurants) ? tripState.restaurants.map((r) => ({ ...r })) : [];
 
     // 5.6 Pestaña de Restaurantes y mapa interactivo (Leaflet + OpenStreetMap)
     const restaurantMapEl = document.getElementById('restaurant-map');
@@ -895,6 +962,7 @@
             tripState.restaurants = tripState.restaurants.filter((r) => r.id !== btn.dataset.restDel);
             saveTripState(tripState);
             renderRestaurants(false);
+            window.dispatchEvent(new CustomEvent('atlas:restaurants-updated'));
             showToast('Restaurante eliminado');
           });
         });
@@ -991,6 +1059,7 @@
         }
 
         renderRestaurants(false);
+        window.dispatchEvent(new CustomEvent('atlas:restaurants-updated'));
 
         if (map) {
           map.flyTo([newRest.lat, newRest.lng], 16, { duration: 0.7 });
@@ -1001,17 +1070,18 @@
         showToast('Restaurante añadido al mapa');
       });
 
-      document.querySelector('[data-trip-tab="restaurants"]')?.addEventListener('click', () => {
-        setTimeout(() => {
-          initMapIfNeeded();
-          renderRestaurants(true);
-        }, 80);
+      window.addEventListener('atlas:tab-changed', (e) => {
+        if (e.detail && e.detail.tab === 'restaurants') {
+          setTimeout(() => {
+            initMapIfNeeded();
+            renderRestaurants(true);
+          }, 80);
+        }
       });
 
       renderRestaurants(false);
     }
 
-    // 6. Botón compartir (nativo en iPhone)
     // 6. Botón compartir como archivo HTML autocontenido (sin acceso a Atlas)
     const shareBtn = document.getElementById('btn-share-trip');
     if (shareBtn) {
@@ -1039,8 +1109,7 @@
         return '';
       };
 
-      // Precarga en segundo plano los recursos locales para que navigator.share()
-      // en iOS Safari no pierda el gesto de usuario esperando a fetch().
+      // Precarga en segundo plano los recursos locales (incluido trip-tools.js)
       const preloadLocalAssets = async () => {
         if (isSharedStandalone) return;
 
@@ -1050,6 +1119,18 @@
         const localScripts = Array.from(document.querySelectorAll('script[src]')).filter(
           (el) => isLocalRelativeUrl(el.getAttribute('src'))
         );
+
+        const scriptEntries = localScripts.map((script) => ({
+          raw: script.getAttribute('src'),
+          abs: script.src
+        }));
+
+        if (!scriptEntries.some((s) => s.raw && s.raw.includes('trip-tools.js'))) {
+          scriptEntries.push({
+            raw: '../assets/trip-tools.js',
+            abs: new URL('../assets/trip-tools.js', window.location.href).href
+          });
+        }
 
         await Promise.all([
           ...localStyles.map(async (link) => {
@@ -1065,11 +1146,10 @@
             const fallbackCss = readCssFromStyleSheets(link.href);
             if (fallbackCss) assetCache.styles.set(raw, fallbackCss);
           }),
-          ...localScripts.map(async (script) => {
-            const raw = script.getAttribute('src');
+          ...scriptEntries.map(async ({ raw, abs }) => {
             if (assetCache.scripts.has(raw)) return;
             try {
-              const res = await fetch(script.src, { cache: 'force-cache' });
+              const res = await fetch(abs, { cache: 'force-cache' });
               if (res.ok) assetCache.scripts.set(raw, await res.text());
             } catch {}
           })
@@ -1124,6 +1204,23 @@
           }
         });
 
+        // 2.5 Limpiar elementos dinámicos inyectados por trip-tools.js para reinicializar limpio
+        clone.querySelector('#trip-tools-styles')?.remove();
+        clone.querySelector('#fx-quick-modal')?.remove();
+        clone.querySelector('#trip-fx-inline-root')?.remove();
+        clone.querySelector('#btn-open-fx-modal')?.remove();
+        const clonedNavActions = clone.querySelector('.trip-nav-actions');
+        const clonedShareBtn = clone.querySelector('#btn-share-trip');
+        if (clonedNavActions && clonedShareBtn && clonedNavActions.parentNode) {
+          clonedNavActions.parentNode.insertBefore(clonedShareBtn, clonedNavActions);
+          clonedNavActions.remove();
+        }
+        clone.querySelector('[data-trip-tab="map"]')?.remove();
+        clone.querySelector('[data-trip-tab="weather"]')?.remove();
+        clone.querySelector('.trip-tab-panel[data-panel="map"]')?.remove();
+        clone.querySelector('.trip-tab-panel[data-panel="weather"]')?.remove();
+        clone.querySelector('body')?.removeAttribute('data-tools-initialized');
+
         // 3. Incrustar hojas de estilo locales (../style.css)
         clone.querySelectorAll('link[rel="stylesheet"][href]').forEach((link) => {
           const rawHref = link.getAttribute('href');
@@ -1139,7 +1236,8 @@
           }
         });
 
-        // 4. Incrustar scripts locales (trip-template.js, trip-documents.js, etc.)
+        // 4. Incrustar scripts locales (trip-template.js, trip-documents.js, trip-tools.js, etc.)
+        let toolsInlined = false;
         clone.querySelectorAll('script[src]').forEach((script) => {
           const rawSrc = script.getAttribute('src');
           if (!isLocalRelativeUrl(rawSrc)) return;
@@ -1150,7 +1248,10 @@
               ? 'trip-template'
               : rawSrc.includes('trip-documents')
                 ? 'trip-documents'
-                : 'local-script';
+                : rawSrc.includes('trip-tools')
+                  ? 'trip-tools'
+                  : 'local-script';
+            if (tagName === 'trip-tools') toolsInlined = true;
             inlineScript.setAttribute('data-atlas-inlined', tagName);
             inlineScript.textContent = safeInlineScript(code);
             script.replaceWith(inlineScript);
@@ -1158,6 +1259,16 @@
             script.remove();
           }
         });
+
+        if (!toolsInlined) {
+          const toolsCode = assetCache.scripts.get('../assets/trip-tools.js');
+          if (toolsCode) {
+            const toolsInline = document.createElement('script');
+            toolsInline.setAttribute('data-atlas-inlined', 'trip-tools');
+            toolsInline.textContent = safeInlineScript(toolsCode);
+            clone.querySelector('body')?.appendChild(toolsInline);
+          }
+        }
 
         // 5. Reiniciar estados de interfaz y limpiar datos privados (gastos, deudas, equipaje, notas, documentos)
         const tabButtons = clone.querySelectorAll('[data-trip-tab]');
@@ -1287,7 +1398,6 @@
       };
 
       shareBtn.addEventListener('click', async () => {
-        // Si todavía estaba precargando al pulsar justo al abrir la página, esperamos
         if (!isSharedStandalone && assetCache.scripts.size === 0) {
           await preloadPromise;
         }
@@ -1303,7 +1413,7 @@
           ) {
             await navigator.share({
               title,
-              text: `Te comparto la guía interactiva de ${title} (itinerario, información y restaurantes).`,
+              text: `Te comparto la guía interactiva de ${title} (itinerario, mapa, tiempo, información y restaurantes).`,
               files: [file]
             });
             return;
@@ -1315,6 +1425,18 @@
         downloadHTMLFile(html, fileName);
         showToast(`Archivo descargado: ${fileName}`);
       });
+    }
+
+    // 7. Autocarga de herramientas del viaje (Conversor, Tiempo por ciudad y Mapa unificado)
+    if (
+      !isSharedStandalone &&
+      !window.__ATLAS_TRIP_TOOLS_LOADED__ &&
+      !document.querySelector('script[src*="trip-tools.js"]')
+    ) {
+      const toolsScript = document.createElement('script');
+      toolsScript.src = '../assets/trip-tools.js';
+      toolsScript.defer = true;
+      document.body.appendChild(toolsScript);
     }
   });
 })();
